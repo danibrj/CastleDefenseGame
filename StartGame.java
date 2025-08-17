@@ -1,0 +1,490 @@
+import javafx.animation.AnimationTimer;
+import javafx.animation.KeyFrame;
+import javafx.animation.PauseTransition;
+import javafx.animation.Timeline;
+import javafx.beans.property.IntegerProperty;
+import javafx.beans.property.SimpleIntegerProperty;
+import javafx.geometry.Bounds;
+import javafx.geometry.Point2D;
+import javafx.geometry.Side;
+import javafx.scene.Cursor;
+import javafx.scene.Scene;
+import javafx.scene.control.ContextMenu;
+import javafx.scene.control.CustomMenuItem;
+import javafx.scene.control.Label;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
+import javafx.scene.input.MouseButton;
+import javafx.scene.layout.*;
+import javafx.scene.media.Media;
+import javafx.scene.media.MediaPlayer;
+import javafx.stage.Stage;
+import javafx.util.Duration;
+
+import java.awt.Point;
+import java.nio.file.Paths;
+import java.util.*;
+
+public class StartGame {
+
+    private static final int TILE_SIZE = 50;
+    private List<ImageView> minesImage = new ArrayList<>();
+    private final Random random = new Random();
+
+    // مسیرهای مختلف
+    private final List<List<Point>> allPaths = Arrays.asList(
+            Arrays.asList(new Point(3, 18), new Point(3, 17), new Point(3, 16), new Point(4, 16),
+                    new Point(5, 16), new Point(6, 16), new Point(7, 16), new Point(7, 15),
+                    new Point(7, 14), new Point(8, 14), new Point(9, 14), new Point(10, 14),
+                    new Point(11, 14), new Point(12, 14), new Point(13, 14), new Point(14, 14),
+                    new Point(15, 14), new Point(16, 14), new Point(17, 14), new Point(18, 14),
+                    new Point(19, 14), new Point(20, 14), new Point(21, 14), new Point(22, 14),
+                    new Point(23, 14), new Point(23, 13), new Point(23, 12), new Point(23, 11),
+                    new Point(23, 10), new Point(23, 9), new Point(24, 9), new Point(25, 9),
+                    new Point(26, 9)),
+            Arrays.asList(new Point(2, 18), new Point(2, 17), new Point(2, 16), new Point(2, 15),
+                    new Point(2, 14), new Point(2, 13), new Point(2, 12), new Point(2, 11),
+                    new Point(3, 11), new Point(4, 11), new Point(5, 11), new Point(6, 11),
+                    new Point(7, 11), new Point(7, 12), new Point(7, 13), new Point(8, 13),
+                    new Point(9, 13), new Point(10, 13), new Point(11, 13), new Point(12, 13),
+                    new Point(13, 13), new Point(14, 13), new Point(15, 13), new Point(16, 13),
+                    new Point(17, 13), new Point(18, 13), new Point(19, 13), new Point(20, 13),
+                    new Point(21, 13), new Point(22, 13), new Point(22, 12), new Point(22, 11),
+                    new Point(22, 10), new Point(22, 9), new Point(23, 9), new Point(24, 9),
+                    new Point(25, 9), new Point(26, 9))
+            );
+
+    void startGameWithMap(String[][] map, Stage stage, String gameLevel) {
+
+        GridPane grid = new GridPane();
+        grid.getStyleClass().add("map-border");
+
+        // --- داده‌های شما (همان‌طور که بودند) ---
+        Set<Point> points = Set.of(
+                new Point(12, 9), new Point(12, 13), new Point(12, 16), new Point(12, 20),
+                new Point(6, 9), new Point(6, 13), new Point(6, 16), new Point(6, 20)
+        );
+
+        Set<Point> Points2 = Set.of(
+                new Point(4, 5), new Point(5, 5), new Point(13, 5), new Point(14, 5),
+                new Point(4, 4), new Point(5, 4), new Point(13, 4), new Point(14, 4)
+        );
+
+        Set<Point> pointsTree = Set.of(
+                new Point(7, 26), new Point(7, 25), new Point(7, 24),
+                new Point(10, 26), new Point(10, 25), new Point(10, 24),
+                new Point(6, 24), new Point(5, 24), new Point(4, 24), new Point(3, 24),
+                new Point(2, 24), new Point(1, 24), new Point(0, 24),
+                new Point(11, 24), new Point(12, 24), new Point(13, 24), new Point(14, 24),
+                new Point(15, 24), new Point(16, 24), new Point(17, 24), new Point(18, 24)
+        );
+
+        Set<Point> padafands = Set.of(
+                new Point(9, 13), new Point(3, 25), new Point(4, 25),
+                new Point(5, 25), new Point(6, 25), new Point(11, 25),
+                new Point(12, 25), new Point(13, 25), new Point(14, 25)
+        );
+
+        Set<Point> padafands2 = Set.of(new Point(8, 16), new Point(10, 16));
+
+        Set<Point> pTrees = Set.of(
+                new Point(6, 17), new Point(6, 18), new Point(6, 19), new Point(6, 21),
+                new Point(12, 17), new Point(12, 18), new Point(12, 19), new Point(12, 21)
+        );
+
+        Set<Point> pTrees2 = Set.of(new Point(6, 15), new Point(6, 14), new Point(12, 15), new Point(12, 14));
+
+        List<Point> mines = new ArrayList<>(List.of(
+                new Point(5, 14), new Point(5, 21), new Point(14, 12), new Point(14, 19),
+                new Point(1, 2), new Point(17, 2)
+        ));
+
+//        List<Point> path = List.of(
+//                new Point(2, 18), new Point(2, 17), new Point(2, 16), new Point(2, 15),
+//                new Point(2, 14), new Point(2, 13), new Point(2, 12), new Point(2, 11),
+//                new Point(3, 11), new Point(4, 11), new Point(5, 11), new Point(6, 11),
+//                new Point(7, 11), new Point(7, 12), new Point(7, 13), new Point(8, 13),
+//                new Point(9, 13), new Point(10, 13), new Point(11, 13), new Point(12, 13),
+//                new Point(13, 13), new Point(14, 13), new Point(15, 13), new Point(16, 13),
+//                new Point(17, 13), new Point(18, 13), new Point(19, 13), new Point(20, 13),
+//                new Point(21, 13), new Point(22, 13), new Point(22, 12), new Point(22, 11),
+//                new Point(22, 10), new Point(22, 9), new Point(23, 9), new Point(24, 9),
+//                new Point(25, 9), new Point(26, 9)
+//        );
+
+        Point forWar = new Point(0, 14);
+        Point ps3 = new Point(10, 13);
+
+        // --- حلقه‌ی اصلی: فقط ایجاد کاشی و صدا زدن helperها ---
+        for (int row = 0; row < map.length; row++) {
+            for (int col = 0; col < map[0].length; col++) {
+                String type = map[row][col];
+                StackPane tileStack = createBaseTile(type);
+
+                Point currentPoint = new Point(row, col);
+
+//                if (forWar.equals(currentPoint)) addWarButton(tileStack);
+                if (mines.contains(currentPoint)) addMine(tileStack);
+                if (pTrees2.contains(currentPoint)) addPTrees2(tileStack);
+                if (padafands.contains(currentPoint)) addPadafand(tileStack, false);
+                if (padafands2.contains(currentPoint)) addPadafand(tileStack, true);
+                if (pTrees.contains(currentPoint)) addPTrees(tileStack);
+                if (currentPoint.equals(ps3)) addSpecial(tileStack);
+                if (pointsTree.contains(currentPoint)) addPointsTree(tileStack);
+
+                if (points.contains(currentPoint) || Points2.contains(currentPoint)) {
+                    addBuildableTile(tileStack, currentPoint);
+                } else {
+                    // حتی اگر buildable نیست، یک finalTowerImg خالی اضافه می‌کنیم تا محل برای جایگزینی وجود داشته باشد
+                    ImageView fv = new ImageView();
+                    fv.setFitWidth(TILE_SIZE);
+                    fv.setFitHeight(TILE_SIZE);
+                    fv.setVisible(false);
+                    tileStack.getChildren().add(fv);
+                }
+
+                grid.add(tileStack, col, row);
+            }
+        }
+
+        Media sound = new Media(Paths.get("audios/Dramatic Horn Sound Effect.mp3").toUri().toString());
+        MediaPlayer mediaPlayer = new MediaPlayer(sound);
+        Media sound2 = new Media(Paths.get("audios/war effect.mp3").toUri().toString());
+        MediaPlayer mediaPlayer2 = new MediaPlayer(sound2);
+        Media sound3 = new Media(Paths.get("audios/war.mp3").toUri().toString());
+        MediaPlayer mediaPlayer3 = new MediaPlayer(sound3);
+        mediaPlayer3.setVolume(0.1);
+        mediaPlayer.play();
+        mediaPlayer.setOnEndOfMedia(() -> {
+            mediaPlayer2.play();
+            mediaPlayer3.play();
+        });
+
+        // --- سرباز: خارج از حلقه، یک نمونه تنها ---
+        String[] soldierImages = {
+                "images/towerDefense_tile245.png",
+                "images/towerDefense_tile246.png",
+                "images/towerDefense_tile247.png",
+                "images/towerDefense_tile248.png"
+        };
+
+        Pane pane = new Pane();
+
+        final int[] soldiersSpawned = {0};
+
+        Timeline spawner = new Timeline(new KeyFrame(Duration.seconds(1.0), e -> {
+            int index = soldiersSpawned[0] % soldierImages.length;
+
+            Image soldierImg = new Image(soldierImages[index]);
+            ImageView soldier = new ImageView(soldierImg);
+            soldier.setFitWidth(40);
+            soldier.setFitHeight(40);
+            pane.getChildren().add(soldier);
+
+            pane.setMouseTransparent(true);
+
+            // انتخاب مسیر به صورت تصادفی
+            List<Point> path = allPaths.get(random.nextInt(allPaths.size()));
+
+            if (!path.isEmpty()) {
+                soldier.setLayoutX(path.get(0).x * TILE_SIZE);
+                soldier.setLayoutY(path.get(0).y * TILE_SIZE + (TILE_SIZE - soldier.getFitHeight()) / 2);
+
+            }
+
+            AnimationTimer timer = new AnimationTimer() {
+                int currentTargetIndex = 1;
+                double speed = 0.5;
+
+                @Override
+                public void handle(long now) {
+                    if (currentTargetIndex >= path.size()) return;
+
+                    Point target = path.get(currentTargetIndex);
+                    double targetX = target.x * TILE_SIZE + TILE_SIZE / 2 - soldier.getFitWidth() / 2;
+                    double targetY = target.y * TILE_SIZE + TILE_SIZE / 2 - soldier.getFitHeight() / 2;
+
+
+                    double dx = targetX - soldier.getLayoutX();
+                    double dy = targetY - soldier.getLayoutY();
+                    double distance = Math.sqrt(dx * dx + dy * dy);
+
+                    if (distance < speed) {
+                        soldier.setLayoutX(targetX);
+                        soldier.setLayoutY(targetY);
+                        currentTargetIndex++;
+                    } else {
+                        soldier.setLayoutX(soldier.getLayoutX() + (dx / distance) * speed);
+                        soldier.setLayoutY(soldier.getLayoutY() + (dy / distance) * speed);
+                    }
+
+                    // بررسی برخورد با مین
+                    for (Iterator<ImageView> iterator = minesImage.iterator(); iterator.hasNext();) {
+                        ImageView mine = iterator.next();
+
+                        // فقط مین‌های فعال رو بررسی کن
+                        if (!"active".equals(mine.getUserData())) {
+                            continue;
+                        }
+
+                        Point2D soldierPos = soldier.localToScene(0, 0);
+                        Point2D minePos = mine.localToScene(0, 0);
+
+                        int soldierTileX = (int) (soldierPos.getX() / TILE_SIZE);
+                        int soldierTileY = (int) (soldierPos.getY() / TILE_SIZE);
+
+                        int mineTileX = (int) (minePos.getX() / TILE_SIZE);
+                        int mineTileY = (int) (minePos.getY() / TILE_SIZE);
+
+                        if (soldierTileX == mineTileX && soldierTileY == mineTileY) {
+                            System.out.println("💥 سرباز به مین برخورد کرد!");
+
+                            // صدا
+                            Media mineSound = new Media(Paths.get("audios/1629287032_B1yS9.mp3").toUri().toString());
+                            MediaPlayer mpmines = new MediaPlayer(mineSound);
+                            mpmines.play();
+
+                            // سرباز رو همون لحظه حذف کن
+                            pane.getChildren().remove(soldier);
+                            this.stop();
+
+                            // مین رو غیر فعال کن
+                            mine.setUserData("exploded");
+
+                            // تصویر انفجار روی مین
+                            mine.setImage(new Image("images/towerDefense_tile021.png"));
+
+                            // بعد از نیم ثانیه، مین کامل حذف بشه
+                            PauseTransition pause = new PauseTransition(Duration.seconds(0.5));
+                            pause.setOnFinished(ev -> {
+                                pane.getChildren().remove(mine);
+                                iterator.remove();
+                            });
+                            pause.play();
+
+                            break; // از حلقه بیا بیرون
+                        }
+                    }
+
+                }
+            };
+            timer.start();
+
+            soldiersSpawned[0]++;
+        }));
+
+        spawner.setCycleCount(10); // تعداد کل سربازها
+        spawner.play();
+
+
+        // --- پنل سمت راست (تایمر و سطح) ---
+        Label timeTitle = new Label("Elapsed time:");
+        timeTitle.getStyleClass().add("time_label");
+        Label timerLabel = new Label("00:00");
+        timerLabel.getStyleClass().add("time_label2");
+        timeTitle.setTranslateX(25);
+        timerLabel.setTranslateX(25);
+
+        Label levelTitle = new Label("Game level:");
+        levelTitle.getStyleClass().add("time_label");
+        Label levelValue = new Label(gameLevel);
+        levelValue.getStyleClass().add("time_label");
+        levelTitle.setTranslateX(25);
+        levelValue.setTranslateX(25);
+
+        VBox vbox = new VBox();
+        vbox.getChildren().addAll(timeTitle, timerLabel, levelTitle, levelValue);
+        vbox.getStyleClass().add("root2");
+        vbox.setPrefWidth(400);
+
+        HBox gameRoot = new HBox();
+        gameRoot.getChildren().addAll(grid, vbox);
+
+        StackPane spp = new StackPane();
+        spp.getChildren().addAll(gameRoot, pane);
+
+        Scene gameScene = new Scene(spp, 1600, 970);
+        gameScene.getStylesheets().add(getClass().getResource("/style.css").toExternalForm());
+
+        // تایمر ثانیه‌شمار
+        IntegerProperty totalSeconds = new SimpleIntegerProperty(0);
+        Timeline timeline = new Timeline(new KeyFrame(Duration.seconds(1), e -> {
+            totalSeconds.set(totalSeconds.get() + 1);
+            int minutes = totalSeconds.get() / 60;
+            int seconds = totalSeconds.get() % 60;
+            timerLabel.setText(String.format(Locale.ENGLISH, "%02d:%02d", minutes, seconds));
+        }));
+        timeline.setCycleCount(Timeline.INDEFINITE);
+        timeline.play();
+
+        stage.setScene(gameScene);
+    }
+
+    // -----------------------
+    //  متدهای کمکی ساخت کاشی
+    // -----------------------
+    private StackPane createBaseTile(String type) {
+        Image img = new Image(type + ".png");
+        ImageView baseImg = new ImageView(img);
+        baseImg.setFitWidth(TILE_SIZE);
+        baseImg.setFitHeight(TILE_SIZE);
+        return new StackPane(baseImg);
+    }
+
+//    private void addWarButton(StackPane tileStack) {
+//        javafx.scene.control.Button startWar = new javafx.scene.control.Button("WAR");
+//        tileStack.getChildren().add(startWar);
+//        startWar.setStyle("-fx-background-color: #000000; -fx-text-fill: #FFA500;");
+//        Media sound = new Media(Paths.get("audios/Dramatic Horn Sound Effect.mp3").toUri().toString());
+//        MediaPlayer mediaPlayer = new MediaPlayer(sound);
+//        Media sound2 = new Media(Paths.get("audios/war effect.mp3").toUri().toString());
+//        MediaPlayer mediaPlayer2 = new MediaPlayer(sound2);
+//        Media sound3 = new Media(Paths.get("audios/war.mp3").toUri().toString());
+//        MediaPlayer mediaPlayer3 = new MediaPlayer(sound3);
+//        mediaPlayer3.setVolume(0.1);
+//
+//        startWar.setOnAction(e -> {
+//            mediaPlayer.play();
+//            tileStack.getChildren().remove(startWar);
+//        });
+//
+//        mediaPlayer.setOnEndOfMedia(() -> {
+//            mediaPlayer2.play();
+//            mediaPlayer3.play();
+//        });
+//    }
+
+    private void addMine(StackPane tileStack) {
+        ImageView mineImg = new ImageView(new Image("images/towerDefense_tile272.png"));
+        mineImg.setFitWidth(TILE_SIZE);
+        mineImg.setFitHeight(TILE_SIZE);
+        mineImg.setUserData("active"); // مین فعال
+
+        tileStack.getChildren().add(mineImg);
+        minesImage.add(mineImg);
+    }
+
+    private void addPTrees2(StackPane tileStack) {
+        ImageView imgv = new ImageView(new Image("images/towerDefense_tile132.png"));
+        imgv.setFitWidth(TILE_SIZE);
+        imgv.setFitHeight(TILE_SIZE);
+        tileStack.getChildren().add(imgv);
+    }
+
+    private void addPadafand(StackPane tileStack, boolean type2) {
+        ImageView lun2 = new ImageView(new Image("images/towerDefense_tile182.png"));
+        lun2.setFitWidth(TILE_SIZE);
+        lun2.setFitHeight(TILE_SIZE);
+        ImageView imgv = new ImageView(new Image(type2 ? "images/towerDefense_tile206.png" : "images/towerDefense_tile205.png"));
+        imgv.setFitWidth(TILE_SIZE);
+        imgv.setFitHeight(TILE_SIZE);
+        imgv.setRotate(270);
+        tileStack.getChildren().addAll(lun2, imgv);
+    }
+
+    private void addPTrees(StackPane tileStack) {
+        ImageView imgv = new ImageView(new Image("images/towerDefense_tile134.png"));
+        imgv.setFitWidth(TILE_SIZE);
+        imgv.setFitHeight(TILE_SIZE);
+        tileStack.getChildren().add(imgv);
+    }
+
+    private void addSpecial(StackPane tileStack) {
+        ImageView imgv = new ImageView(new Image("images/towerDefense_tile131.png"));
+        imgv.setFitWidth(TILE_SIZE);
+        imgv.setFitHeight(TILE_SIZE);
+        tileStack.getChildren().add(imgv);
+    }
+
+    private void addPointsTree(StackPane tileStack) {
+        ImageView trees = new ImageView(new Image("images/towerDefense_tile130.png"));
+        trees.setFitWidth(TILE_SIZE);
+        trees.setFitHeight(TILE_SIZE);
+        tileStack.getChildren().add(trees);
+    }
+
+    // -----------------------
+    //  متد ساخت کاشی قابل ساخت (buildable)
+    // -----------------------
+    private void addBuildableTile(StackPane tileStack, Point currentPoint) {
+        // یک finalTowerImg مخصوص این کاشی
+        ImageView finalTowerImg = new ImageView();
+        finalTowerImg.setFitWidth(TILE_SIZE);
+        finalTowerImg.setFitHeight(TILE_SIZE);
+        finalTowerImg.setVisible(false);
+
+        ImageView buildIcon = new ImageView(new Image("images/towerDefense_tile112.png"));
+        buildIcon.setFitWidth(TILE_SIZE);
+        buildIcon.setFitHeight(TILE_SIZE);
+        buildIcon.setCursor(Cursor.HAND);
+
+        // تصاویر کوچک برای منو
+        Image[] icons = new Image[]{
+                new Image("images/towerDefense_tile203.png"),
+                new Image("images/towerDefense_tile204.png"),
+                new Image("images/towerDefense_tile205.png"),
+                new Image("images/towerDefense_tile206.png"),
+                new Image("images/towerDefense_tile249.png"),
+                new Image("images/towerDefense_tile250.png")
+        };
+
+        ContextMenu towerMenu = new ContextMenu();
+        for (int i = 0; i < icons.length; i++) {
+            ImageView thumb = new ImageView(icons[i]);
+            thumb.setFitWidth(30);
+            thumb.setFitHeight(30);
+            CustomMenuItem item = new CustomMenuItem(thumb, true); // allow hiding on click
+            final int index = i;
+            item.setOnAction(e -> {
+                // وقتی مدل انتخاب شد، منوی جهت نمایش داده می‌شود
+                finalTowerImg.setImage(icons[index]);
+                ContextMenu directionMenu = createDirectionMenu(finalTowerImg, tileStack, buildIcon);
+                directionMenu.show(buildIcon, Side.RIGHT, 0, 0);
+            });
+            towerMenu.getItems().add(item);
+        }
+
+        buildIcon.setOnMouseClicked(e -> {
+            // راست کلیک یا چپ کلیک هردو می‌تونه منو رو باز کنه (اگر خواستی فقط راست کلیک بذار)
+            if (e.getButton() == MouseButton.PRIMARY || e.getButton() == MouseButton.SECONDARY) {
+                towerMenu.show(buildIcon, Side.RIGHT, 0, 0);
+            }
+        });
+
+        ImageView lun = new ImageView(new Image("images/towerDefense_tile180.png"));
+        lun.setFitWidth(TILE_SIZE);
+        lun.setFitHeight(TILE_SIZE);
+
+        // اضافه کردن به tile
+        tileStack.getChildren().addAll(buildIcon, finalTowerImg);
+    }
+
+    private ContextMenu createDirectionMenu(ImageView finalTowerImg, StackPane tileStack, ImageView buildIcon) {
+        ContextMenu directionMenu = new ContextMenu();
+
+        javafx.scene.control.MenuItem up = new javafx.scene.control.MenuItem("up");
+        javafx.scene.control.MenuItem down = new javafx.scene.control.MenuItem("down");
+        javafx.scene.control.MenuItem left = new javafx.scene.control.MenuItem("left");
+        javafx.scene.control.MenuItem right = new javafx.scene.control.MenuItem("right");
+
+        up.setOnAction(ev -> placeTowerWithDirection(finalTowerImg, tileStack, buildIcon, 0));
+        down.setOnAction(ev -> placeTowerWithDirection(finalTowerImg, tileStack, buildIcon, 180));
+        left.setOnAction(ev -> placeTowerWithDirection(finalTowerImg, tileStack, buildIcon, 270));
+        right.setOnAction(ev -> placeTowerWithDirection(finalTowerImg, tileStack, buildIcon, 90));
+
+        directionMenu.getItems().addAll(up, down, left, right);
+        return directionMenu;
+    }
+
+    private void placeTowerWithDirection(ImageView finalTowerImg, StackPane tileStack, ImageView buildIcon, double angle) {
+        finalTowerImg.setRotate(angle);
+        finalTowerImg.setVisible(true);
+        tileStack.getChildren().remove(buildIcon); // برداشتن آیکون ساخت
+        ImageView lun = new ImageView(new Image("images/towerDefense_tile180.png"));
+        lun.setFitWidth(TILE_SIZE);
+        lun.setFitHeight(TILE_SIZE);
+        tileStack.getChildren().add(tileStack.getChildren().indexOf(finalTowerImg), lun);
+
+
+    }
+}

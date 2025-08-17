@@ -1,0 +1,38 @@
+
+.map-border {
+    -fx-border-color: #6B4E31; /* قهوه‌ای چوبی */
+    -fx-border-width: 10;
+    -fx-border-style: solid;
+    -fx-background-color: #CBB67C; /* رنگ پس‌زمینه نقشه */
+}
+
+
+
+.time_label {
+    -fx-font-size: 30px;
+    -fx-text-fill: white;
+    -fx-margin-top:30px;
+}
+
+.time_label2 {
+    -fx-font-size: 40px;
+    -fx-text-fill: white;
+
+}
+
+.root {
+    -fx-background-image: url("images/0.-COD-mobile.png");
+    -fx-background-repeat: no-repeat;
+    -fx-background-size: cover; /* یا contain بسته به نیاز */
+    -fx-background-position: center;
+}
+
+.root2 {
+    -fx-background-image: url("images/large_f7ec1aa1-f36a-4d55-b508-ed969e3817ed.png");
+    -fx-background-repeat: no-repeat;
+    -fx-background-size: cover; /* یا contain بسته به نیاز */
+    -fx-background-position: center;
+}
+
+
+
