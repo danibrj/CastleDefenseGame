@@ -1,7 +1,4 @@
-import javafx.animation.AnimationTimer;
-import javafx.animation.KeyFrame;
-import javafx.animation.PauseTransition;
-import javafx.animation.Timeline;
+import javafx.animation.*;
 import javafx.beans.property.IntegerProperty;
 import javafx.beans.property.SimpleIntegerProperty;
 import javafx.geometry.Bounds;
@@ -14,6 +11,7 @@ import javafx.scene.control.CustomMenuItem;
 import javafx.scene.control.Label;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
+import javafx.scene.input.KeyCode;
 import javafx.scene.input.MouseButton;
 import javafx.scene.layout.*;
 import javafx.scene.media.Media;
@@ -30,7 +28,7 @@ public class StartGame {
     private static final int TILE_SIZE = 50;
     private List<ImageView> minesImage = new ArrayList<>();
     private final Random random = new Random();
-
+    private IntegerProperty asset = new SimpleIntegerProperty(10);
     // مسیرهای مختلف
     private final List<List<Point>> allPaths = Arrays.asList(
             Arrays.asList(new Point(3, 18), new Point(3, 17), new Point(3, 16), new Point(4, 16),
@@ -52,7 +50,7 @@ public class StartGame {
                     new Point(21, 13), new Point(22, 13), new Point(22, 12), new Point(22, 11),
                     new Point(22, 10), new Point(22, 9), new Point(23, 9), new Point(24, 9),
                     new Point(25, 9), new Point(26, 9))
-            );
+    );
 
     void startGameWithMap(String[][] map, Stage stage, String gameLevel) {
 
@@ -219,7 +217,7 @@ public class StartGame {
                     }
 
                     // بررسی برخورد با مین
-                    for (Iterator<ImageView> iterator = minesImage.iterator(); iterator.hasNext();) {
+                    for (Iterator<ImageView> iterator = minesImage.iterator(); iterator.hasNext(); ) {
                         ImageView mine = iterator.next();
 
                         // فقط مین‌های فعال رو بررسی کن
@@ -238,7 +236,7 @@ public class StartGame {
 
                         if (soldierTileX == mineTileX && soldierTileY == mineTileY) {
                             System.out.println("💥 سرباز به مین برخورد کرد!");
-
+                            asset.set(asset.get() + 2);
                             // صدا
                             Media mineSound = new Media(Paths.get("audios/1629287032_B1yS9.mp3").toUri().toString());
                             MediaPlayer mpmines = new MediaPlayer(mineSound);
@@ -277,23 +275,141 @@ public class StartGame {
         spawner.play();
 
 
+        Pane root = new Pane();
+
+        // هواپیما
+        ImageView plane = new ImageView(new Image("images/towerDefense_tile271.png"));
+        plane.setFitWidth(100);
+        plane.setFitHeight(60);
+        plane.setLayoutX(-200);
+        plane.setLayoutY(250);
+
+// حرکت هواپیما
+        TranslateTransition planeMove = new TranslateTransition(Duration.seconds(18), plane);
+        planeMove.setFromX(0);
+        planeMove.setToX(1350);
+        planeMove.setCycleCount(1);
+
+// ۵ ثانیه تأخیر قبل از شروع حرکت
+        PauseTransition delay = new PauseTransition(Duration.seconds(5));
+        delay.setOnFinished(e -> planeMove.play());
+        delay.play();
+
+        // موشک
+        ImageView missile = new ImageView(new Image("images/towerDefense_tile251.png"));
+        missile.setRotate(270);
+        missile.setFitWidth(50);
+        missile.setFitHeight(50);
+        missile.setLayoutX(1250);
+        missile.setLayoutY(250);
+
+        // حرکت موشک به سمت بالا
+        TranslateTransition missileMove = new TranslateTransition(Duration.seconds(3), missile);
+        missileMove.setFromX(0);
+        missileMove.setToX(-1250);
+//        missileMove.setCycleCount(1);
+
+
+        // اضافه کردن به صفحه
+        root.getChildren().addAll(plane, missile);
+
+
+        // چک کردن برخورد
+        AnimationTimer collisionCheck = new AnimationTimer() {
+            @Override
+            public void handle(long now) {
+                if (plane.getBoundsInParent().intersects(missile.getBoundsInParent())) {
+                    root.getChildren().removeAll(plane, missile);
+                    missile.setImage(new Image("images/towerDefense_tile251.png"));
+                    stop();
+                }
+            }
+        };
+        collisionCheck.start();
+
         // --- پنل سمت راست (تایمر و سطح) ---
         Label timeTitle = new Label("Elapsed time:");
         timeTitle.getStyleClass().add("time_label");
         Label timerLabel = new Label("00:00");
         timerLabel.getStyleClass().add("time_label2");
-        timeTitle.setTranslateX(25);
-        timerLabel.setTranslateX(25);
+        timeTitle.setTranslateX(5);
+        timerLabel.setTranslateX(5);
 
         Label levelTitle = new Label("Game level:");
         levelTitle.getStyleClass().add("time_label");
         Label levelValue = new Label(gameLevel);
         levelValue.getStyleClass().add("time_label");
-        levelTitle.setTranslateX(25);
-        levelValue.setTranslateX(25);
+        levelTitle.setTranslateX(5);
+        levelValue.setTranslateX(5);
 
-        VBox vbox = new VBox();
-        vbox.getChildren().addAll(timeTitle, timerLabel, levelTitle, levelValue);
+        Label assetTitle = new Label();
+        assetTitle.textProperty().bind(asset.asString("Asset: %d"));
+        assetTitle.getStyleClass().add("time_label");
+        assetTitle.setTranslateX(5);
+        assetTitle.setTranslateX(5);
+        //1.
+        ImageView defensiveTower1 = new ImageView(new Image("Images/towerDefense_tile249.png"));
+        defensiveTower1.setFitWidth(40);
+        defensiveTower1.setFitHeight(40);
+        Label defensiveTowerCost1 = new Label("==> 1 $");
+        defensiveTowerCost1.setStyle("-fx-text-fill:white; -fx-font-size:30px;");
+        defensiveTower1.setTranslateX(5);
+        defensiveTowerCost1.setTranslateX(5);
+        HBox fordtc1 = new HBox(5);
+        fordtc1.getChildren().addAll(defensiveTower1, defensiveTowerCost1);
+        //2.
+        ImageView defensiveTower2 = new ImageView(new Image("Images/towerDefense_tile203.png"));
+        defensiveTower2.setFitWidth(40);
+        defensiveTower2.setFitHeight(40);
+        Label defensiveTowerCost2 = new Label("==> 2 $");
+        defensiveTowerCost2.setStyle("-fx-text-fill:white; -fx-font-size:30px;");
+        defensiveTower2.setTranslateX(5);
+        defensiveTowerCost2.setTranslateX(5);
+        HBox fordtc2 = new HBox(5);
+        fordtc2.getChildren().addAll(defensiveTower2, defensiveTowerCost2);
+        //3.
+        ImageView defensiveTower3 = new ImageView(new Image("Images/towerDefense_tile250.png"));
+        defensiveTower3.setFitWidth(40);
+        defensiveTower3.setFitHeight(40);
+        Label defensiveTowerCost3 = new Label("==> 3 $");
+        defensiveTowerCost3.setStyle("-fx-text-fill:white; -fx-font-size:30px;");
+        defensiveTower3.setTranslateX(5);
+        defensiveTowerCost3.setTranslateX(5);
+        HBox fordtc3 = new HBox(5);
+        fordtc3.getChildren().addAll(defensiveTower3, defensiveTowerCost3);
+        //4.
+        ImageView defensiveTower4 = new ImageView(new Image("Images/towerDefense_tile204.png"));
+        defensiveTower4.setFitWidth(40);
+        defensiveTower4.setFitHeight(40);
+        Label defensiveTowerCost4 = new Label("==> 4 $");
+        defensiveTowerCost4.setStyle("-fx-text-fill:white; -fx-font-size:30px;");
+        defensiveTower4.setTranslateX(5);
+        defensiveTowerCost4.setTranslateX(5);
+        HBox fordtc4 = new HBox(5);
+        fordtc4.getChildren().addAll(defensiveTower4, defensiveTowerCost4);
+        //5.
+        ImageView defensiveTower5 = new ImageView(new Image("Images/towerDefense_tile206.png"));
+        defensiveTower5.setFitWidth(40);
+        defensiveTower5.setFitHeight(40);
+        Label defensiveTowerCost5 = new Label("==> 5 $");
+        defensiveTowerCost5.setStyle("-fx-text-fill:white; -fx-font-size:30px;");
+        defensiveTower5.setTranslateX(5);
+        defensiveTowerCost5.setTranslateX(5);
+        HBox fordtc5 = new HBox(5);
+        fordtc5.getChildren().addAll(defensiveTower5, defensiveTowerCost5);
+        //6.
+        ImageView defensiveTower6 = new ImageView(new Image("Images/towerDefense_tile205.png"));
+        defensiveTower6.setFitWidth(40);
+        defensiveTower6.setFitHeight(40);
+        Label defensiveTowerCost6 = new Label("==> 6 $");
+        defensiveTowerCost6.setStyle("-fx-text-fill:white; -fx-font-size:30px;");
+        defensiveTower6.setTranslateX(5);
+        defensiveTowerCost6.setTranslateX(5);
+        HBox fordtc6 = new HBox(5);
+        fordtc6.getChildren().addAll(defensiveTower6, defensiveTowerCost6);
+
+        VBox vbox = new VBox(10);
+        vbox.getChildren().addAll(timeTitle, timerLabel, levelTitle, levelValue, assetTitle, fordtc1, fordtc2, fordtc3, fordtc4, fordtc5, fordtc6);
         vbox.getStyleClass().add("root2");
         vbox.setPrefWidth(400);
 
@@ -301,10 +417,19 @@ public class StartGame {
         gameRoot.getChildren().addAll(grid, vbox);
 
         StackPane spp = new StackPane();
-        spp.getChildren().addAll(gameRoot, pane);
+        spp.getChildren().addAll(gameRoot, pane, root);
 
         Scene gameScene = new Scene(spp, 1600, 970);
         gameScene.getStylesheets().add(getClass().getResource("/style.css").toExternalForm());
+        // وقتی کلیک کردی، موشک پرتاب شه
+        gameScene.setOnMouseClicked(e -> missileMove.play());
+        gameScene.setOnKeyPressed(e -> {
+            switch (e.getCode()) {
+                case SPACE:  // وقتی Space رو بزنی موشک حرکت می‌کنه
+                    missileMove.playFromStart();
+                    break;
+            }
+        });
 
         // تایمر ثانیه‌شمار
         IntegerProperty totalSeconds = new SimpleIntegerProperty(0);
@@ -477,6 +602,30 @@ public class StartGame {
     }
 
     private void placeTowerWithDirection(ImageView finalTowerImg, StackPane tileStack, ImageView buildIcon, double angle) {
+        Image img = finalTowerImg.getImage();
+        if (img.getUrl().contains("images/towerDefense_tile249.png") && asset.get() >= 1) {
+            asset.set(asset.get() - 1);
+            tekrar(finalTowerImg, tileStack, buildIcon, angle);
+        } else if (img.getUrl().contains("images/towerDefense_tile203.png") && asset.get() >= 2) {
+            asset.set(asset.get() - 2);
+            tekrar(finalTowerImg, tileStack, buildIcon, angle);
+            ;
+        } else if (img.getUrl().contains("images/towerDefense_tile250.png") && asset.get() >= 3) {
+            asset.set(asset.get() - 3);
+            tekrar(finalTowerImg, tileStack, buildIcon, angle);
+        } else if (img.getUrl().contains("images/towerDefense_tile204.png") && asset.get() >= 4) {
+            asset.set(asset.get() - 4);
+            tekrar(finalTowerImg, tileStack, buildIcon, angle);
+        } else if (img.getUrl().contains("images/towerDefense_tile206.png") && asset.get() >= 5) {
+            asset.set(asset.get() - 5);
+            tekrar(finalTowerImg, tileStack, buildIcon, angle);
+        } else if (img.getUrl().contains("images/towerDefense_tile205.png") && asset.get() >= 6) {
+            asset.set(asset.get() - 6);
+            tekrar(finalTowerImg, tileStack, buildIcon, angle);
+        }
+    }
+
+    private void tekrar(ImageView finalTowerImg, StackPane tileStack, ImageView buildIcon, double angle) {
         finalTowerImg.setRotate(angle);
         finalTowerImg.setVisible(true);
         tileStack.getChildren().remove(buildIcon); // برداشتن آیکون ساخت
@@ -484,7 +633,6 @@ public class StartGame {
         lun.setFitWidth(TILE_SIZE);
         lun.setFitHeight(TILE_SIZE);
         tileStack.getChildren().add(tileStack.getChildren().indexOf(finalTowerImg), lun);
-
-
     }
+
 }

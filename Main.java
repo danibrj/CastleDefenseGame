@@ -18,9 +18,11 @@ import javafx.scene.media.Media;
 import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.ObjectInputStream;
+import java.util.Locale;
 
 public class Main extends Application {
     public static void main(String[] args) {
+        Locale.setDefault(Locale.ENGLISH);
         launch(args);
     }
 
