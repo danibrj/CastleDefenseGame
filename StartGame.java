@@ -29,6 +29,22 @@ public class StartGame {
     private List<ImageView> minesImage = new ArrayList<>();
     private final Random random = new Random();
     private IntegerProperty asset = new SimpleIntegerProperty(10);
+    private ImageView selectedMissile = null;
+    private boolean missileInMotion = false;
+    private List<ImageView> missiles = new ArrayList<>();
+    private List<Point2D> missileStartPositions = Arrays.asList(
+            new Point2D(1255, 203),   // موشک 1
+            new Point2D(1255, 303),    // موشک 2
+            new Point2D(1255, 553),    // موشک 3
+            new Point2D(1255, 653),    // موشک 4
+            new Point2D(657, 453)
+//            new Point2D(1255, 203),
+//            new Point2D(1255, 203),
+//            new Point2D(1255, 203)// موشک 5
+    );
+
+    private List<ImageView> planes = new ArrayList<>();
+    private MediaPlayer planeSoundPlayer;
     // مسیرهای مختلف
     private final List<List<Point>> allPaths = Arrays.asList(
             Arrays.asList(new Point(3, 18), new Point(3, 17), new Point(3, 16), new Point(4, 16),
@@ -153,10 +169,10 @@ public class StartGame {
         MediaPlayer mediaPlayer3 = new MediaPlayer(sound3);
         mediaPlayer3.setVolume(0.1);
         mediaPlayer.play();
-        mediaPlayer.setOnEndOfMedia(() -> {
-            mediaPlayer2.play();
-            mediaPlayer3.play();
-        });
+//        mediaPlayer.setOnEndOfMedia(() -> {
+//            mediaPlayer2.play();
+//            mediaPlayer3.play();
+//        });
 
         // --- سرباز: خارج از حلقه، یک نمونه تنها ---
         String[] soldierImages = {
@@ -202,7 +218,6 @@ public class StartGame {
                     double targetX = target.x * TILE_SIZE + TILE_SIZE / 2 - soldier.getFitWidth() / 2;
                     double targetY = target.y * TILE_SIZE + TILE_SIZE / 2 - soldier.getFitHeight() / 2;
 
-
                     double dx = targetX - soldier.getLayoutX();
                     double dy = targetY - soldier.getLayoutY();
                     double distance = Math.sqrt(dx * dx + dy * dy);
@@ -216,8 +231,9 @@ public class StartGame {
                         soldier.setLayoutY(soldier.getLayoutY() + (dy / distance) * speed);
                     }
 
-                    // بررسی برخورد با مین
-                    for (Iterator<ImageView> iterator = minesImage.iterator(); iterator.hasNext(); ) {
+                    // بررسی برخورد با مین - استفاده از Iterator برای حذف ایمن
+                    Iterator<ImageView> iterator = minesImage.iterator();
+                    while (iterator.hasNext()) {
                         ImageView mine = iterator.next();
 
                         // فقط مین‌های فعال رو بررسی کن
@@ -237,6 +253,7 @@ public class StartGame {
                         if (soldierTileX == mineTileX && soldierTileY == mineTileY) {
                             System.out.println("💥 سرباز به مین برخورد کرد!");
                             asset.set(asset.get() + 2);
+
                             // صدا
                             Media mineSound = new Media(Paths.get("audios/1629287032_B1yS9.mp3").toUri().toString());
                             MediaPlayer mpmines = new MediaPlayer(mineSound);
@@ -252,18 +269,19 @@ public class StartGame {
                             // تصویر انفجار روی مین
                             mine.setImage(new Image("images/towerDefense_tile021.png"));
 
+                            // استفاده از Iterator برای حذف ایمن از لیست
+                            iterator.remove();
+
                             // بعد از نیم ثانیه، مین کامل حذف بشه
                             PauseTransition pause = new PauseTransition(Duration.seconds(0.5));
                             pause.setOnFinished(ev -> {
                                 pane.getChildren().remove(mine);
-                                iterator.remove();
                             });
                             pause.play();
 
                             break; // از حلقه بیا بیرون
                         }
                     }
-
                 }
             };
             timer.start();
@@ -276,35 +294,171 @@ public class StartGame {
 
 
         Pane root = new Pane();
+        //-------------------------------------------
 
+        planes.clear();
         // هواپیما
-        ImageView plane = new ImageView(new Image("images/towerDefense_tile271.png"));
-        plane.setFitWidth(100);
-        plane.setFitHeight(60);
+        ImageView plane = new ImageView(new Image("images/Picsart_25-08-21_16-00-52-271.png"));
+        plane.setFitWidth(50);
+        plane.setFitHeight(40);
         plane.setLayoutX(-200);
-        plane.setLayoutY(250);
-
+        plane.setLayoutY(200);
+        planes.add(plane);
 
 // حرکت هواپیما
-        TranslateTransition planeMove = new TranslateTransition(Duration.seconds(18), plane);
+        TranslateTransition planeMove = new TranslateTransition(Duration.seconds(20), plane);
         planeMove.setFromX(0);
         planeMove.setToX(1400);
         planeMove.setCycleCount(1);
 
-// ۵ ثانیه تأخیر قبل از شروع حرکت
-        PauseTransition delay = new PauseTransition(Duration.seconds(5));
-        delay.setOnFinished(e -> planeMove.play());
+        ImageView plane2 = new ImageView(new Image("images/Picsart_25-08-21_16-00-52-271.png"));
+        plane2.setFitWidth(50);
+        plane2.setFitHeight(40);
+        plane2.setLayoutX(-200);
+        plane2.setLayoutY(300);
+        planes.add(plane2);
+
+
+// حرکت هواپیما
+        TranslateTransition planeMove2 = new TranslateTransition(Duration.seconds(20), plane2);
+        planeMove2.setFromX(0);
+        planeMove2.setToX(1400);
+        planeMove2.setCycleCount(1);
+
+        ImageView plane22 = new ImageView(new Image("images/Picsart_25-08-21_16-00-52-271.png"));
+        plane22.setFitWidth(50);
+        plane22.setFitHeight(40);
+        plane22.setLayoutX(-200);
+        plane22.setLayoutY(300);
+        planes.add(plane22);
+
+
+// حرکت هواپیما
+        TranslateTransition planeMove22 = new TranslateTransition(Duration.seconds(4), plane22);
+        planeMove22.setFromX(0);
+        planeMove22.setToX(1400);
+        planeMove22.setCycleCount(1);
+
+        ImageView plane3 = new ImageView(new Image("images/Picsart_25-08-21_16-26-14-335.png"));
+        plane3.setRotate(90);
+        plane3.setFitWidth(60);
+        plane3.setFitHeight(50);
+        plane3.setLayoutX(-200);
+        plane3.setLayoutY(450);
+        planes.add(plane3);
+
+
+// حرکت هواپیما
+        TranslateTransition planeMove3 = new TranslateTransition(Duration.seconds(20), plane3);
+        planeMove3.setFromX(0);
+        planeMove3.setToX(1400);
+        planeMove3.setCycleCount(1);
+
+        ImageView plane32 = new ImageView(new Image("images/Picsart_25-08-21_16-26-14-335.png"));
+        plane32.setRotate(90);
+        plane32.setFitWidth(80);
+        plane32.setFitHeight(70);
+        plane32.setLayoutX(-200);
+        plane32.setLayoutY(450);
+        planes.add(plane32);
+
+
+// حرکت هواپیما
+        TranslateTransition planeMove32 = new TranslateTransition(Duration.seconds(20), plane32);
+        planeMove32.setFromX(0);
+        planeMove32.setToX(1400);
+        planeMove32.setCycleCount(1);
+
+        ImageView plane4 = new ImageView(new Image("images/Picsart_25-08-21_16-00-52-271.png"));
+        plane4.setFitWidth(50);
+        plane4.setFitHeight(40);
+        plane4.setLayoutX(-200);
+        plane4.setLayoutY(550);
+        planes.add(plane4);
+
+
+// حرکت هواپیما
+        TranslateTransition planeMove4 = new TranslateTransition(Duration.seconds(20), plane4);
+        planeMove4.setFromX(0);
+        planeMove4.setToX(1400);
+        planeMove4.setCycleCount(1);
+
+        ImageView plane5 = new ImageView(new Image("images/Picsart_25-08-21_16-00-52-271.png"));
+        plane5.setFitWidth(50);
+        plane5.setFitHeight(40);
+        plane5.setLayoutX(-200);
+        plane5.setLayoutY(650);
+        planes.add(plane5);
+
+
+// حرکت هواپیما
+        TranslateTransition planeMove5 = new TranslateTransition(Duration.seconds(20), plane5);
+        planeMove5.setFromX(0);
+        planeMove5.setToX(1400);
+        planeMove5.setCycleCount(1);
+
+
+        //-------------------------------------------
+
+        PauseTransition delay4 = new PauseTransition(Duration.seconds(28));
+        delay4.setOnFinished(e -> planeMove32.play());
+        delay4.play();
+
+        PauseTransition delay10 = new PauseTransition(Duration.seconds(50));
+        delay10.setOnFinished(e -> planeMove22.play());
+        delay10.play();
+
+        PauseTransition delay6 = new PauseTransition(Duration.seconds(98));
+        delay6.setOnFinished(e -> planeMove3.play());
+        delay6.play();
+
+        Media AirRaidSirenSound = new Media(Paths.get("audios/Air Raid Siren with battlefield sound in the background.mp3").toUri().toString());
+        MediaPlayer AirRaidSirenSoundPlayer = new MediaPlayer(AirRaidSirenSound);
+
+        Media planeSound = new Media(Paths.get("audios/in-the-F-14-Tomcat.mp3").toUri().toString());
+        planeSoundPlayer = new MediaPlayer(planeSound);
+
+
+        PauseTransition delay = new PauseTransition(Duration.seconds(19));
+        delay.setOnFinished(e -> AirRaidSirenSoundPlayer.play());
         delay.play();
 
-        root.getChildren().addAll(plane);
+//        PauseTransition delay9 = new PauseTransition(Duration.seconds(79));
+//        delay9.setOnFinished(e -> AirRaidSirenSoundPlayer.play());
+//        delay9.play();
 
+// ۵6 ثانیه تأخیر قبل از شروع حرکت
+        PauseTransition delay2 = new PauseTransition(Duration.seconds(29));
+        delay2.setOnFinished(e -> {
+            planeMove32.play();
+
+        });
+        delay2.play();
+
+        PauseTransition delay5 = new PauseTransition(Duration.seconds(99));
+        delay5.setOnFinished(e -> {
+            planeMove.play();
+            planeMove2.play();
+            planeMove4.play();
+            planeMove5.play();
+        });
+        delay5.play();
+
+        PauseTransition delay8 = new PauseTransition(Duration.seconds(99));
+        delay8.setOnFinished(e -> planeSoundPlayer.play());
+        delay8.play();
+
+        PauseTransition delay3 = new PauseTransition(Duration.seconds(29));
+        delay3.setOnFinished(e -> planeSoundPlayer.play());
+        delay3.play();
+
+        root.getChildren().addAll(planes);
 
         // مختصات اولیه موشک
-        AtomicReference<ImageView> selectedMissile = new AtomicReference<>();
-        double missileStartX = 1250;
-        double missileStartY = 250;
 
-        List<ImageView> missiles = new ArrayList<>();
+        double missileStartX = 1255;
+        double missileStartY = 203;
+
 
 // ساخت چند موشک
         for (int i = 0; i < 5; i++) {
@@ -313,17 +467,22 @@ public class StartGame {
             missile.setRotate(270);
             missile.setFitWidth(50);
             missile.setFitHeight(50);
-            missile.setLayoutX(missileStartX);
-            missile.setLayoutY(missileStartY + (i * 60)); // هرکدوم پایین‌تر
+
+            Point2D startPos = missileStartPositions.get(i);
+            missile.setLayoutX(startPos.getX());
+            missile.setLayoutY(startPos.getY());
+
+            // ذخیره موقعیت اولیه در UserData
+//            missile.setUserData(new Point2D(missileStartX, currentMissileStartY));
 
 //            int index = i;
             // انتخاب موشک با کلیک
             missile.setOnMouseClicked(e -> {
-                selectedMissile.set(missile);
+                selectedMissile = missile;
                 System.out.println("موشک شماره " + (missiles.indexOf(missile) + 1) + " انتخاب شد!");
 
                 missiles.forEach(m -> m.setStyle(""));
-                missile.setStyle("-fx-effect: dropshadow(gaussian, lime, 120, 0.5, 0, 0);");
+                missile.setStyle("-fx-effect: dropshadow(gaussian, lime, 20, 0.5, 0, 0);");
 
 //                pane.requestFocus();
             });
@@ -336,49 +495,49 @@ public class StartGame {
 //        selectedMissile.set(missiles.get(0));
 
 
-        TranslateTransition missileMove = new TranslateTransition(Duration.seconds(3), selectedMissile.get());
-        missileMove.setFromX(0);
-        missileMove.setToX(-1300);
-
-        // چک کردن برخورد
-        AnimationTimer collisionCheck = new AnimationTimer() {
-            @Override
-            public void handle(long now) {
-
-                ImageView missile = selectedMissile.get();
-
-                if (missile == null) {
-                    return; // هیچ موشکی انتخاب نشده، چیزی چک نکن
-                }
-
-                if (plane.getBoundsInParent().intersects(selectedMissile.get().getBoundsInParent())) {
-                    System.out.println("برخورد شد!");
-                    Pane parent = (Pane) plane.getParent();
-                    if (parent != null) {
-                        root.getChildren().remove(plane);
-                    }
-
-                    // موشک ریست میشه
-                    missileMove.stop();
-                    selectedMissile.get().setLayoutX(missileStartX);
-                    selectedMissile.get().setLayoutY(missileStartY);
-                    selectedMissile.get().setTranslateX(0);
-                    selectedMissile.get().setTranslateY(0);
-                    stop();
-                }
-            }
-        };
-
-        missileMove.setOnFinished(ev -> {
-            // وقتی مسیر تموم شد → موشک برگرده سرجای اول
-            selectedMissile.get().setTranslateX(0);
-            selectedMissile.get().setTranslateY(0);
-            selectedMissile.get().setLayoutX(missileStartX);
-            selectedMissile.get().setLayoutY(missileStartY);
-            collisionCheck.stop();
-        });
-
-        collisionCheck.start();
+//        TranslateTransition missileMove = new TranslateTransition(Duration.seconds(3), selectedMissile.get());
+//        missileMove.setFromX(0);
+//        missileMove.setToX(-1300);
+//
+//        // چک کردن برخورد
+//        AnimationTimer collisionCheck = new AnimationTimer() {
+//            @Override
+//            public void handle(long now) {
+//
+//                ImageView missile = selectedMissile.get();
+//
+//                if (missile == null) {
+//                    return; // هیچ موشکی انتخاب نشده، چیزی چک نکن
+//                }
+//
+//                if (plane.getBoundsInParent().intersects(selectedMissile.get().getBoundsInParent())) {
+//                    System.out.println("برخورد شد!");
+//                    Pane parent = (Pane) plane.getParent();
+//                    if (parent != null) {
+//                        root.getChildren().remove(plane);
+//                    }
+//
+//                    // موشک ریست میشه
+//                    missileMove.stop();
+//                    selectedMissile.get().setLayoutX(missileStartX);
+//                    selectedMissile.get().setLayoutY(missileStartY);
+//                    selectedMissile.get().setTranslateX(0);
+//                    selectedMissile.get().setTranslateY(0);
+//                    stop();
+//                }
+//            }
+//        };
+//
+//        missileMove.setOnFinished(ev -> {
+//            // وقتی مسیر تموم شد → موشک برگرده سرجای اول
+//            selectedMissile.get().setTranslateX(0);
+//            selectedMissile.get().setTranslateY(0);
+//            selectedMissile.get().setLayoutX(missileStartX);
+//            selectedMissile.get().setLayoutY(missileStartY);
+//            collisionCheck.stop();
+//        });
+//
+//        collisionCheck.start();
 
         // حرکت موشک به سمت بالا
 //        TranslateTransition missileMove = new TranslateTransition(Duration.seconds(3), missile);
@@ -540,9 +699,10 @@ public class StartGame {
 //        });
         spp.setOnKeyPressed(e -> {
             if (e.getCode() == KeyCode.SPACE) {
-                ImageView missile = selectedMissile.get();
-                if (missile != null) {
-                    shootMissile(root, missile, plane, missileStartX, missileStartY);
+
+                if (selectedMissile != null) {
+                    shootMissile(root, selectedMissile);
+//                    missileInMotion = true;
                 } else {
                     System.out.println("هیچ موشکی انتخاب نشده!");
                 }
@@ -565,32 +725,83 @@ public class StartGame {
         stage.setScene(gameScene);
     }
 
-    private void shootMissile(Pane root, ImageView missile, ImageView plane,
-                              double startX, double startY) {
+    private void shootMissile(Pane root, ImageView missile) {
+//        if (missileInMotion) {
+//            System.out.println("یک موشک در حال حرکت است، لطفا صبر کنید!");
+//            return;
+//        }
+
+//        missileInMotion = true;
+
+        Media rocketSound = new Media(Paths.get("audios/missile launch sound.mp3").toUri().toString());
+        MediaPlayer rocketSoundPlayer = new MediaPlayer(rocketSound);
+        rocketSoundPlayer.play();
+
+        // پیدا کردن موقعیت اولیه این موشک خاص
+        int missileIndex = missiles.indexOf(missile);
+        Point2D startPosition = missileStartPositions.get(missileIndex);
+        double startX = startPosition.getX();
+        double startY = startPosition.getY();
+
         // حرکت موشک
         TranslateTransition missileMove = new TranslateTransition(Duration.seconds(3), missile);
         missileMove.setFromX(0);
-        missileMove.setToX(-1250);
+        missileMove.setToX(-1300);
+
+        Media explosionSound = new Media(Paths.get("audios/big_explosion_sfx_2.mp3").toUri().toString());
+        MediaPlayer explosionSoundPlayer = new MediaPlayer(explosionSound);
+
+        // چک برخورد
+        AnimationTimer collisionCheck = new AnimationTimer() {
+            private boolean planeDestroyed = false;
+
+            @Override
+            public void handle(long now) {
+                for(int i=0;i< planes.size();i++) {
+                    ImageView plane = planes.get(i);
+
+                    // اگر هواپیما قبلاً نابود شده، چیزی چک نکن
+                    if (planeDestroyed) {
+                        return;
+                    }
+
+                    // اگر هواپیما وجود نداره (ممکنه از جای دیگه حذف شده باشه)
+                    if (!root.getChildren().contains(plane)) {
+//                        planeDestroyed = true;
+//                        this.stop();
+//                        return;
+                        continue;
+                    }
+
+                    if (missile.getBoundsInParent().intersects(plane.getBoundsInParent())) {
+                        explosionSoundPlayer.play();
+                        if(planeSoundPlayer != null){
+                            planeSoundPlayer.pause();
+                        }
+
+                        System.out.println("برخورد!");
+                        planeDestroyed = true;
+                        asset.set(asset.get() + 5);
+                        // حذف هواپیما
+                        root.getChildren().remove(plane);
+                        missileMove.stop();
+
+                        // متوقف کردن collision check
+                        this.stop();
+
+                        // ریست کردن موشک
+                        resetMissile(missile, startX, startY);
+                    }
+                }
+            }
+        };
 
         missileMove.setOnFinished(ev -> {
+            collisionCheck.stop();
             resetMissile(missile, startX, startY);
         });
 
         missileMove.play();
-
-        // چک برخورد
-        AnimationTimer collisionCheck = new AnimationTimer() {
-            @Override
-            public void handle(long now) {
-                if (plane.getBoundsInParent().intersects(missile.getBoundsInParent())) {
-                    System.out.println("برخورد!");
-                    root.getChildren().remove(plane); // حذف هواپیما
-                    missileMove.stop();
-                    resetMissile(missile, startX, startY);
-                    stop(); // توقف چک
-                }
-            }
-        };
         collisionCheck.start();
     }
 
@@ -599,6 +810,8 @@ public class StartGame {
         missile.setTranslateY(0);
         missile.setLayoutX(startX);
         missile.setLayoutY(startY);
+
+//        missileInMotion = false;
     }
 
     // -----------------------
@@ -612,9 +825,9 @@ public class StartGame {
         return new StackPane(baseImg);
     }
 
-    private void shootMissile(Pane pane, ImageView missile, ImageView plane) {
-
-    }
+//    private void shootMissile(Pane pane, ImageView missile, ImageView plane) {
+//
+//    }
 
 
 //    private void addWarButton(StackPane tileStack) {
