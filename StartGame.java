@@ -234,7 +234,7 @@ public class StartGame {
 
             AnimationTimer timer = new AnimationTimer() {
                 int currentTargetIndex = 1;
-                double speed = 3.0;
+                double speed = 0.3;
 
                 @Override
                 public void handle(long now) {
@@ -744,7 +744,7 @@ public class StartGame {
         healthTitle.setTranslateX(5);
 
         VBox vbox = new VBox(10);
-        vbox.getChildren().addAll(timeTitle, timerLabel, levelTitle, levelValue, assetTitle, fordtc1, fordtc2, fordtc3, fordtc4, fordtc5, fordtc6);
+        vbox.getChildren().addAll(timeTitle, timerLabel, levelTitle, levelValue, assetTitle, fordtc1, fordtc2, fordtc3, fordtc4, fordtc5, fordtc6,healthTitle);
         vbox.getStyleClass().add("root2");
         vbox.setPrefWidth(400);
 
