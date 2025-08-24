@@ -33,7 +33,7 @@ public class Main extends Application {
     private String gameLevel;
     @Override
     public void start(Stage stage) {
-
+//        stage.setResizable(false);
 
         String[][] map = {
                 {"images/towerDefense_tile029", "images/towerDefense_tile029", "images/towerDefense_tile030", "images/towerDefense_tile023", "images/towerDefense_tile157", "images/towerDefense_tile157", "images/towerDefense_tile157", "images/towerDefense_tile157", "images/towerDefense_tile157", "images/towerDefense_tile157", "images/towerDefense_tile157", "images/towerDefense_tile157", "images/towerDefense_tile157", "images/towerDefense_tile157", "images/towerDefense_tile157", "images/towerDefense_tile157", "images/towerDefense_tile157", "images/towerDefense_tile157", "images/towerDefense_tile157", "images/towerDefense_tile157", "images/towerDefense_tile157", "images/towerDefense_tile157", "images/towerDefense_tile157", "images/towerDefense_tile157", "images/towerDefense_tile157", "images/towerDefense_tile157", "images/towerDefense_tile157"},
@@ -77,6 +77,12 @@ public class Main extends Application {
 //        VBox vb = new VBox(grid,imgv);
 
 
+        menu(stage);
+
+
+    }
+
+    public void menu(Stage stage){
         Label label = new Label("welcome to game");
         label.setStyle("-fx-font-size: 40px;");
         Button bt1 = new Button("start new game");
@@ -189,7 +195,6 @@ public class Main extends Application {
         stage.setTitle("game");
         stage.setScene(scene1);
         stage.show();
-
 
     }
 

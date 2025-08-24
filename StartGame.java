@@ -43,8 +43,14 @@ public class StartGame {
 //            new Point2D(1255, 203)// موشک 5
     );
 
+    private double mouseX, mouseY;
+    private double zoomFactor = 1.0;
+    private int count;
     private List<ImageView> planes = new ArrayList<>();
     private MediaPlayer planeSoundPlayer;
+    private IntegerProperty health = new SimpleIntegerProperty(37);
+    private Map<TranslateTransition,ImageView> moves = new HashMap<>();
+    private boolean gameOverShown = false;
     // مسیرهای مختلف
     private final List<List<Point>> allPaths = Arrays.asList(
             Arrays.asList(new Point(3, 18), new Point(3, 17), new Point(3, 16), new Point(4, 16),
@@ -56,6 +62,15 @@ public class StartGame {
                     new Point(23, 14), new Point(23, 13), new Point(23, 12), new Point(23, 11),
                     new Point(23, 10), new Point(23, 9), new Point(24, 9), new Point(25, 9),
                     new Point(26, 9)),
+            Arrays.asList(new Point(3, 0), new Point(3, 1), new Point(3, 2), new Point(4, 2),
+                    new Point(5, 2), new Point(6, 2), new Point(7, 2), new Point(7, 3),
+                    new Point(7, 4), new Point(8, 4), new Point(9, 4), new Point(10, 4),
+                    new Point(11, 4), new Point(12, 4), new Point(13, 4), new Point(14, 4),
+                    new Point(15, 4), new Point(16, 4), new Point(17, 4), new Point(18, 4),
+                    new Point(19, 4), new Point(20, 4), new Point(21, 4), new Point(22, 4),
+                    new Point(23, 4), new Point(23, 5), new Point(23, 6), new Point(23, 7),
+                    new Point(23, 8), new Point(24, 8), new Point(25, 8),
+                    new Point(26, 8)),
             Arrays.asList(new Point(2, 18), new Point(2, 17), new Point(2, 16), new Point(2, 15),
                     new Point(2, 14), new Point(2, 13), new Point(2, 12), new Point(2, 11),
                     new Point(3, 11), new Point(4, 11), new Point(5, 11), new Point(6, 11),
@@ -65,10 +80,22 @@ public class StartGame {
                     new Point(17, 13), new Point(18, 13), new Point(19, 13), new Point(20, 13),
                     new Point(21, 13), new Point(22, 13), new Point(22, 12), new Point(22, 11),
                     new Point(22, 10), new Point(22, 9), new Point(23, 9), new Point(24, 9),
-                    new Point(25, 9), new Point(26, 9))
+                    new Point(25, 9), new Point(26, 9)),
+            Arrays.asList(new Point(2, 0), new Point(2, 1), new Point(2, 2), new Point(2, 3),
+                    new Point(2, 4), new Point(2, 5), new Point(2, 6), new Point(2, 7),
+                    new Point(3, 7), new Point(4, 7), new Point(5, 7), new Point(6, 7),
+                    new Point(7, 7), new Point(7, 6), new Point(7, 5), new Point(8, 5),
+                    new Point(9, 5), new Point(10, 5), new Point(11, 5), new Point(12, 5),
+                    new Point(13, 5), new Point(14, 5), new Point(15, 5), new Point(16, 5),
+                    new Point(17, 5), new Point(18, 5), new Point(19, 5), new Point(20, 5),
+                    new Point(21, 5), new Point(22, 5), new Point(22, 6), new Point(22, 7),
+                    new Point(22, 8), new Point(23, 8), new Point(24, 8),
+                    new Point(25, 8), new Point(26, 8))
     );
 
     void startGameWithMap(String[][] map, Stage stage, String gameLevel) {
+
+//        stage.setResizable(false);
 
         GridPane grid = new GridPane();
         grid.getStyleClass().add("map-border");
@@ -94,9 +121,8 @@ public class StartGame {
         );
 
         Set<Point> padafands = Set.of(
-                new Point(9, 13), new Point(3, 25), new Point(4, 25),
-                new Point(5, 25), new Point(6, 25), new Point(11, 25),
-                new Point(12, 25), new Point(13, 25), new Point(14, 25)
+                new Point(9, 13), new Point(4, 25), new Point(6, 25),
+                new Point(11, 25), new Point(13, 25)
         );
 
         Set<Point> padafands2 = Set.of(new Point(8, 16), new Point(10, 16));
@@ -109,8 +135,8 @@ public class StartGame {
         Set<Point> pTrees2 = Set.of(new Point(6, 15), new Point(6, 14), new Point(12, 15), new Point(12, 14));
 
         List<Point> mines = new ArrayList<>(List.of(
-                new Point(5, 14), new Point(5, 21), new Point(14, 12), new Point(14, 19),
-                new Point(1, 2), new Point(17, 2)
+                new Point(5, 9), new Point(4, 7), new Point(4, 14), new Point(5, 16), new Point(14, 12), new Point(13, 10), new Point(14, 17), new Point(13, 16),
+                new Point(4, 2), new Point(15, 2)
         ));
 
 //        List<Point> path = List.of(
@@ -208,11 +234,28 @@ public class StartGame {
 
             AnimationTimer timer = new AnimationTimer() {
                 int currentTargetIndex = 1;
-                double speed = 0.5;
+                double speed = 3.0;
 
                 @Override
                 public void handle(long now) {
-                    if (currentTargetIndex >= path.size()) return;
+                    if (currentTargetIndex >= path.size()){
+                        // یعنی سرباز رسید ته مسیر → فرار کرد
+                        health.set(health.get() - 1);
+
+                        System.out.println("سرباز وارد قلعه شد!");
+
+                        // سرباز حذف بشه
+                        pane.getChildren().remove(soldier);
+                        this.stop();
+
+                        // شرط پایان بازی
+                        if (health.get() <= 33 && !gameOverShown) {
+                            gameOverShown = true;
+                            GameOver gameOver = new GameOver();
+                            gameOver.show(stage); // همون استیج اصلیتو پاس بده
+                        }
+                        return;
+                    };
 
                     Point target = path.get(currentTargetIndex);
                     double targetX = target.x * TILE_SIZE + TILE_SIZE / 2 - soldier.getFitWidth() / 2;
@@ -281,6 +324,8 @@ public class StartGame {
 
                             break; // از حلقه بیا بیرون
                         }
+
+
                     }
                 }
             };
@@ -289,7 +334,7 @@ public class StartGame {
             soldiersSpawned[0]++;
         }));
 
-        spawner.setCycleCount(10); // تعداد کل سربازها
+        spawner.setCycleCount(30); // تعداد کل سربازها
         spawner.play();
 
 
@@ -310,6 +355,15 @@ public class StartGame {
         planeMove.setFromX(0);
         planeMove.setToX(1400);
         planeMove.setCycleCount(1);
+        moves.put(planeMove,plane);
+//        planeMove.setOnFinished(e ->{
+//            if(root.getChildren().contains(plane)){
+//                health.set(health.get() - 1);
+//                if(health.get() <= 33){
+//
+//                }
+//            }
+//        });
 
         ImageView plane2 = new ImageView(new Image("images/Picsart_25-08-21_16-00-52-271.png"));
         plane2.setFitWidth(50);
@@ -324,6 +378,8 @@ public class StartGame {
         planeMove2.setFromX(0);
         planeMove2.setToX(1400);
         planeMove2.setCycleCount(1);
+        moves.put(planeMove2,plane2);
+
 
         ImageView plane22 = new ImageView(new Image("images/Picsart_25-08-21_16-00-52-271.png"));
         plane22.setFitWidth(50);
@@ -338,6 +394,8 @@ public class StartGame {
         planeMove22.setFromX(0);
         planeMove22.setToX(1400);
         planeMove22.setCycleCount(1);
+        moves.put(planeMove22,plane22);
+
 
         ImageView plane3 = new ImageView(new Image("images/Picsart_25-08-21_16-26-14-335.png"));
         plane3.setRotate(90);
@@ -353,6 +411,8 @@ public class StartGame {
         planeMove3.setFromX(0);
         planeMove3.setToX(1400);
         planeMove3.setCycleCount(1);
+        moves.put(planeMove3,plane3);
+
 
         ImageView plane32 = new ImageView(new Image("images/Picsart_25-08-21_16-26-14-335.png"));
         plane32.setRotate(90);
@@ -368,6 +428,8 @@ public class StartGame {
         planeMove32.setFromX(0);
         planeMove32.setToX(1400);
         planeMove32.setCycleCount(1);
+        moves.put(planeMove32,plane32);
+
 
         ImageView plane4 = new ImageView(new Image("images/Picsart_25-08-21_16-00-52-271.png"));
         plane4.setFitWidth(50);
@@ -382,6 +444,8 @@ public class StartGame {
         planeMove4.setFromX(0);
         planeMove4.setToX(1400);
         planeMove4.setCycleCount(1);
+        moves.put(planeMove4,plane4);
+
 
         ImageView plane5 = new ImageView(new Image("images/Picsart_25-08-21_16-00-52-271.png"));
         plane5.setFitWidth(50);
@@ -396,9 +460,11 @@ public class StartGame {
         planeMove5.setFromX(0);
         planeMove5.setToX(1400);
         planeMove5.setCycleCount(1);
+        moves.put(planeMove5,plane5);
 
 
         //-------------------------------------------
+
 
         PauseTransition delay4 = new PauseTransition(Duration.seconds(28));
         delay4.setOnFinished(e -> planeMove32.play());
@@ -453,6 +519,20 @@ public class StartGame {
         delay3.play();
 
         root.getChildren().addAll(planes);
+
+        for (Map.Entry<TranslateTransition,ImageView> move : moves.entrySet()) {
+            move.getKey().setOnFinished(e -> {
+                if (root.getChildren().contains(move.getValue())) {
+                    health.set(health.get() - 1);
+                    if (health.get() <= 33 && !gameOverShown) {
+                        gameOverShown = true;
+                        GameOver gameOver = new GameOver();
+                        gameOver.show(stage);
+
+                    }
+                }
+            });
+        }
 
         // مختصات اولیه موشک
 
@@ -657,6 +737,12 @@ public class StartGame {
         HBox fordtc6 = new HBox(5);
         fordtc6.getChildren().addAll(defensiveTower6, defensiveTowerCost6);
 
+        Label healthTitle = new Label();
+        healthTitle.textProperty().bind(health.asString("Health: %d / 37"));
+        healthTitle.getStyleClass().add("time_label");
+        healthTitle.setTranslateX(5);
+        healthTitle.setTranslateX(5);
+
         VBox vbox = new VBox(10);
         vbox.getChildren().addAll(timeTitle, timerLabel, levelTitle, levelValue, assetTitle, fordtc1, fordtc2, fordtc3, fordtc4, fordtc5, fordtc6);
         vbox.getStyleClass().add("root2");
@@ -677,26 +763,44 @@ public class StartGame {
 
         Scene gameScene = new Scene(spp, 1600, 970);
         gameScene.getStylesheets().add(getClass().getResource("/style.css").toExternalForm());
-        // وقتی کلیک کردی، موشک پرتاب شه
-//        gameScene.setOnMouseClicked(e -> missileMove.play());
-//        gameScene.setOnKeyPressed(event -> {
-//            if (event.getCode() == KeyCode.SPACE && selectedMissile.get() != null) {
-//                ImageView missile = selectedMissile.get();
-//
-//                TranslateTransition missileMove = new TranslateTransition(Duration.seconds(3), missile);
-//                missileMove.setByX(-1200);
-//
-//                missileMove.setOnFinished(ev -> {
-//                    // وقتی مسیر تموم شد → برگرده سر جای اولیش
-//                    missile.setTranslateX(0);
-//                    missile.setTranslateY(0);
-//                    missile.setLayoutX(missileStartX);
-//                    missile.setLayoutY(missileStartY + (missiles.indexOf(missile) * 60));
-//                });
-//
-//                missileMove.play();
+
+
+//        gameScene.setOnScroll(e -> {
+//            if (e.getDeltaY() > 0) {
+//                zoomFactor *= 1.1; // بزرگنمایی
+//            } else {
+//                zoomFactor /= 1.1; // کوچکنمایی
 //            }
+//
+//            // --- محدودیت ---
+//            double minScale = 1.0;   // از اندازه اولیه کوچیک‌تر نشه
+//            double maxScale = 5.0;   // دلخواه: نهایت بزرگنمایی
+//
+//            if (zoomFactor < minScale) zoomFactor = minScale;
+//            if (zoomFactor > maxScale) zoomFactor = maxScale;
+//
+//            spp.setScaleX(zoomFactor);
+//            spp.setScaleY(zoomFactor);
 //        });
+//
+//
+//        gameScene.setOnMousePressed(e -> {
+//            mouseX = e.getSceneX();
+//            mouseY = e.getSceneY();
+//        });
+//
+//        gameScene.setOnMouseDragged(e -> {
+//            double dx = e.getSceneX() - mouseX;
+//            double dy = e.getSceneY() - mouseY;
+//
+//            spp.setTranslateX(spp.getTranslateX() + dx);
+//            spp.setTranslateY(spp.getTranslateY() + dy);
+//
+//            mouseX = e.getSceneX();
+//            mouseY = e.getSceneY();
+//        });
+
+
         spp.setOnKeyPressed(e -> {
             if (e.getCode() == KeyCode.SPACE) {
 
@@ -757,7 +861,7 @@ public class StartGame {
 
             @Override
             public void handle(long now) {
-                for(int i=0;i< planes.size();i++) {
+                for (int i = 0; i < planes.size(); i++) {
                     ImageView plane = planes.get(i);
 
                     // اگر هواپیما قبلاً نابود شده، چیزی چک نکن
@@ -775,7 +879,7 @@ public class StartGame {
 
                     if (missile.getBoundsInParent().intersects(plane.getBoundsInParent())) {
                         explosionSoundPlayer.play();
-                        if(planeSoundPlayer != null){
+                        if (planeSoundPlayer != null) {
                             planeSoundPlayer.pause();
                         }
 
