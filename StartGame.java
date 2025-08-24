@@ -95,7 +95,7 @@ public class StartGame {
 
     void startGameWithMap(String[][] map, Stage stage, String gameLevel) {
 
-//        stage.setResizable(false);
+        stage.setResizable(false);
 
         GridPane grid = new GridPane();
         grid.getStyleClass().add("map-border");

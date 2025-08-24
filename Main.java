@@ -33,7 +33,7 @@ public class Main extends Application {
     private String gameLevel;
     @Override
     public void start(Stage stage) {
-//        stage.setResizable(false);
+        stage.setResizable(false);
 
         String[][] map = {
                 {"images/towerDefense_tile029", "images/towerDefense_tile029", "images/towerDefense_tile030", "images/towerDefense_tile023", "images/towerDefense_tile157", "images/towerDefense_tile157", "images/towerDefense_tile157", "images/towerDefense_tile157", "images/towerDefense_tile157", "images/towerDefense_tile157", "images/towerDefense_tile157", "images/towerDefense_tile157", "images/towerDefense_tile157", "images/towerDefense_tile157", "images/towerDefense_tile157", "images/towerDefense_tile157", "images/towerDefense_tile157", "images/towerDefense_tile157", "images/towerDefense_tile157", "images/towerDefense_tile157", "images/towerDefense_tile157", "images/towerDefense_tile157", "images/towerDefense_tile157", "images/towerDefense_tile157", "images/towerDefense_tile157", "images/towerDefense_tile157", "images/towerDefense_tile157"},
