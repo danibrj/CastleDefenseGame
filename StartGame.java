@@ -765,40 +765,40 @@ public class StartGame {
         gameScene.getStylesheets().add(getClass().getResource("/style.css").toExternalForm());
 
 
-//        gameScene.setOnScroll(e -> {
-//            if (e.getDeltaY() > 0) {
-//                zoomFactor *= 1.1; // بزرگنمایی
-//            } else {
-//                zoomFactor /= 1.1; // کوچکنمایی
-//            }
-//
-//            // --- محدودیت ---
-//            double minScale = 1.0;   // از اندازه اولیه کوچیک‌تر نشه
-//            double maxScale = 5.0;   // دلخواه: نهایت بزرگنمایی
-//
-//            if (zoomFactor < minScale) zoomFactor = minScale;
-//            if (zoomFactor > maxScale) zoomFactor = maxScale;
-//
-//            spp.setScaleX(zoomFactor);
-//            spp.setScaleY(zoomFactor);
-//        });
-//
-//
-//        gameScene.setOnMousePressed(e -> {
-//            mouseX = e.getSceneX();
-//            mouseY = e.getSceneY();
-//        });
-//
-//        gameScene.setOnMouseDragged(e -> {
-//            double dx = e.getSceneX() - mouseX;
-//            double dy = e.getSceneY() - mouseY;
-//
-//            spp.setTranslateX(spp.getTranslateX() + dx);
-//            spp.setTranslateY(spp.getTranslateY() + dy);
-//
-//            mouseX = e.getSceneX();
-//            mouseY = e.getSceneY();
-//        });
+        gameScene.setOnScroll(e -> {
+            if (e.getDeltaY() > 0) {
+                zoomFactor *= 1.1; // بزرگنمایی
+            } else {
+                zoomFactor /= 1.1; // کوچکنمایی
+            }
+
+            // --- محدودیت ---
+            double minScale = 1.0;   // از اندازه اولیه کوچیک‌تر نشه
+            double maxScale = 5.0;   // دلخواه: نهایت بزرگنمایی
+
+            if (zoomFactor < minScale) zoomFactor = minScale;
+            if (zoomFactor > maxScale) zoomFactor = maxScale;
+
+            spp.setScaleX(zoomFactor);
+            spp.setScaleY(zoomFactor);
+        });
+
+
+        gameScene.setOnMousePressed(e -> {
+            mouseX = e.getSceneX();
+            mouseY = e.getSceneY();
+        });
+
+        gameScene.setOnMouseDragged(e -> {
+            double dx = e.getSceneX() - mouseX;
+            double dy = e.getSceneY() - mouseY;
+
+            spp.setTranslateX(spp.getTranslateX() + dx);
+            spp.setTranslateY(spp.getTranslateY() + dy);
+
+            mouseX = e.getSceneX();
+            mouseY = e.getSceneY();
+        });
 
 
         spp.setOnKeyPressed(e -> {
