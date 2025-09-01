@@ -34,5 +34,12 @@
     -fx-background-position: center;
 }
 
+.root3 {
+    -fx-background-image: url("images/w11010400-___B-___00 (1).png");
+    -fx-background-repeat: no-repeat;
+    -fx-background-size: cover; /* یا contain بسته به نیاز */
+    -fx-background-position: center;
+}
+
 
 

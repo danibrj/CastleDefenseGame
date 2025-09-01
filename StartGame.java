@@ -8,6 +8,7 @@ import javafx.scene.Scene;
 import javafx.scene.control.ContextMenu;
 import javafx.scene.control.CustomMenuItem;
 import javafx.scene.control.Label;
+import javafx.scene.control.ProgressBar;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.input.KeyCode;
@@ -15,6 +16,7 @@ import javafx.scene.input.MouseButton;
 import javafx.scene.layout.*;
 import javafx.scene.media.Media;
 import javafx.scene.media.MediaPlayer;
+import javafx.scene.shape.Rectangle;
 import javafx.stage.Stage;
 import javafx.util.Duration;
 
@@ -51,6 +53,9 @@ public class StartGame {
     private IntegerProperty health = new SimpleIntegerProperty(37);
     private Map<TranslateTransition,ImageView> moves = new HashMap<>();
     private boolean gameOverShown = false;
+
+    private IntegerProperty currentCoins = new SimpleIntegerProperty(15);
+    private int maxCoins = 100;
     // مسیرهای مختلف
     private final List<List<Point>> allPaths = Arrays.asList(
             Arrays.asList(new Point(3, 18), new Point(3, 17), new Point(3, 16), new Point(4, 16),
@@ -294,8 +299,9 @@ public class StartGame {
                         int mineTileY = (int) (minePos.getY() / TILE_SIZE);
 
                         if (soldierTileX == mineTileX && soldierTileY == mineTileY) {
-                            System.out.println("💥 سرباز به مین برخورد کرد!");
+                            System.out.println(" سرباز به مین برخورد کرد!");
                             asset.set(asset.get() + 2);
+                            currentCoins.set(currentCoins.get() + 2);
 
                             // صدا
                             Media mineSound = new Media(Paths.get("audios/1629287032_B1yS9.mp3").toUri().toString());
@@ -353,7 +359,7 @@ public class StartGame {
 // حرکت هواپیما
         TranslateTransition planeMove = new TranslateTransition(Duration.seconds(20), plane);
         planeMove.setFromX(0);
-        planeMove.setToX(1400);
+        planeMove.setToX(1500);
         planeMove.setCycleCount(1);
         moves.put(planeMove,plane);
 //        planeMove.setOnFinished(e ->{
@@ -376,7 +382,7 @@ public class StartGame {
 // حرکت هواپیما
         TranslateTransition planeMove2 = new TranslateTransition(Duration.seconds(20), plane2);
         planeMove2.setFromX(0);
-        planeMove2.setToX(1400);
+        planeMove2.setToX(1500);
         planeMove2.setCycleCount(1);
         moves.put(planeMove2,plane2);
 
@@ -392,7 +398,7 @@ public class StartGame {
 // حرکت هواپیما
         TranslateTransition planeMove22 = new TranslateTransition(Duration.seconds(4), plane22);
         planeMove22.setFromX(0);
-        planeMove22.setToX(1400);
+        planeMove22.setToX(1500);
         planeMove22.setCycleCount(1);
         moves.put(planeMove22,plane22);
 
@@ -409,7 +415,7 @@ public class StartGame {
 // حرکت هواپیما
         TranslateTransition planeMove3 = new TranslateTransition(Duration.seconds(20), plane3);
         planeMove3.setFromX(0);
-        planeMove3.setToX(1400);
+        planeMove3.setToX(1500);
         planeMove3.setCycleCount(1);
         moves.put(planeMove3,plane3);
 
@@ -426,7 +432,7 @@ public class StartGame {
 // حرکت هواپیما
         TranslateTransition planeMove32 = new TranslateTransition(Duration.seconds(20), plane32);
         planeMove32.setFromX(0);
-        planeMove32.setToX(1400);
+        planeMove32.setToX(1500);
         planeMove32.setCycleCount(1);
         moves.put(planeMove32,plane32);
 
@@ -442,7 +448,7 @@ public class StartGame {
 // حرکت هواپیما
         TranslateTransition planeMove4 = new TranslateTransition(Duration.seconds(20), plane4);
         planeMove4.setFromX(0);
-        planeMove4.setToX(1400);
+        planeMove4.setToX(1500);
         planeMove4.setCycleCount(1);
         moves.put(planeMove4,plane4);
 
@@ -458,7 +464,7 @@ public class StartGame {
 // حرکت هواپیما
         TranslateTransition planeMove5 = new TranslateTransition(Duration.seconds(20), plane5);
         planeMove5.setFromX(0);
-        planeMove5.setToX(1400);
+        planeMove5.setToX(1500);
         planeMove5.setCycleCount(1);
         moves.put(planeMove5,plane5);
 
@@ -524,6 +530,7 @@ public class StartGame {
             move.getKey().setOnFinished(e -> {
                 if (root.getChildren().contains(move.getValue())) {
                     health.set(health.get() - 1);
+                    root.getChildren().remove(move.getValue());
                     if (health.get() <= 33 && !gameOverShown) {
                         gameOverShown = true;
                         GameOver gameOver = new GameOver();
@@ -746,10 +753,33 @@ public class StartGame {
         VBox vbox = new VBox(10);
         vbox.getChildren().addAll(timeTitle, timerLabel, levelTitle, levelValue, assetTitle, fordtc1, fordtc2, fordtc3, fordtc4, fordtc5, fordtc6,healthTitle);
         vbox.getStyleClass().add("root2");
-        vbox.setPrefWidth(400);
+        vbox.setPrefWidth(500);
+
+        Label label = new Label("coins");
+        label.setStyle("-fx-font-weight: bold; -fx-text-fill: #2ecc71; -fx-font-size:25px;");
+
+        ProgressBar progressBar = new ProgressBar();
+        progressBar.setPrefWidth(1300);
+        progressBar.setPrefHeight(30);
+
+// ✅ بایند کردن ProgressBar به currentCoins
+        progressBar.progressProperty().bind(
+                currentCoins.divide((double) maxCoins)
+        );
+
+// استایل ProgressBar
+        progressBar.setStyle(
+                "-fx-accent: #2ecc71;" +   // رنگ سبز پرشده
+                        "-fx-control-inner-background: #f7e6c5;" // رنگ پس‌زمینه (قسمت خالی)
+        );
+
+        HBox hbox = new HBox(10, label, progressBar);
+
+        VBox leftSide = new VBox();
+        leftSide.getChildren().addAll(grid,hbox);
 
         HBox gameRoot = new HBox();
-        gameRoot.getChildren().addAll(grid, vbox);
+        gameRoot.getChildren().addAll(leftSide, vbox);
 
         StackPane spp = new StackPane();
         root.setPickOnBounds(false);
@@ -761,8 +791,11 @@ public class StartGame {
         spp.getChildren().addAll(gameRoot, pane, root);
 
 
-        Scene gameScene = new Scene(spp, 1600, 970);
+        Scene gameScene = new Scene(spp, 1600, 1200);
         gameScene.getStylesheets().add(getClass().getResource("/style.css").toExternalForm());
+
+        Rectangle clip = new Rectangle(1600, 1200);
+        spp.setClip(clip);
 
 
         gameScene.setOnScroll(e -> {
@@ -886,6 +919,7 @@ public class StartGame {
                         System.out.println("برخورد!");
                         planeDestroyed = true;
                         asset.set(asset.get() + 5);
+                        currentCoins.set(currentCoins.get() + 5);
                         // حذف هواپیما
                         root.getChildren().remove(plane);
                         missileMove.stop();
@@ -1084,22 +1118,33 @@ public class StartGame {
         Image img = finalTowerImg.getImage();
         if (img.getUrl().contains("images/towerDefense_tile249.png") && asset.get() >= 1) {
             asset.set(asset.get() - 1);
+            currentCoins.set(currentCoins.get() - 1);
             tekrar(finalTowerImg, tileStack, buildIcon, angle);
         } else if (img.getUrl().contains("images/towerDefense_tile203.png") && asset.get() >= 2) {
             asset.set(asset.get() - 2);
+            currentCoins.set(currentCoins.get() -2);
+
             tekrar(finalTowerImg, tileStack, buildIcon, angle);
             ;
         } else if (img.getUrl().contains("images/towerDefense_tile250.png") && asset.get() >= 3) {
             asset.set(asset.get() - 3);
+            currentCoins.set(currentCoins.get() -3);
+
             tekrar(finalTowerImg, tileStack, buildIcon, angle);
         } else if (img.getUrl().contains("images/towerDefense_tile204.png") && asset.get() >= 4) {
             asset.set(asset.get() - 4);
+            currentCoins.set(currentCoins.get() -4);
+
             tekrar(finalTowerImg, tileStack, buildIcon, angle);
         } else if (img.getUrl().contains("images/towerDefense_tile206.png") && asset.get() >= 5) {
             asset.set(asset.get() - 5);
+            currentCoins.set(currentCoins.get() -5);
+
             tekrar(finalTowerImg, tileStack, buildIcon, angle);
         } else if (img.getUrl().contains("images/towerDefense_tile205.png") && asset.get() >= 6) {
             asset.set(asset.get() - 6);
+            currentCoins.set(currentCoins.get() -6);
+
             tekrar(finalTowerImg, tileStack, buildIcon, angle);
         }
     }

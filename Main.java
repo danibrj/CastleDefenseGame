@@ -7,6 +7,7 @@ import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.*;
 import javafx.scene.media.MediaPlayer;
+import javafx.scene.paint.Color;
 import javafx.stage.Stage;
 
 
@@ -94,9 +95,9 @@ public class Main extends Application {
         bt3.setPrefSize(200, 60);
 
 
-        bt1.setStyle("-fx-background-color: #e74c3c; -fx-text-fill: white;");
-        bt2.setStyle(("-fx-background-color: #0A7500; -fx-text-fill: white;"));
-        bt3.setStyle(("-fx-background-color: #0000FF; -fx-text-fill: white;"));
+        bt1.setStyle("-fx-background-color: #2E2E2E; -fx-text-fill: white;");
+        bt2.setStyle(("-fx-background-color: #2E2E2E; -fx-text-fill: white;"));
+        bt3.setStyle(("-fx-background-color: #2E2E2E; -fx-text-fill: white;"));
 
 //        bt1.getStylesheets().add("red-button");
 
@@ -138,7 +139,7 @@ public class Main extends Application {
         // اسلایدر صدا
         Slider volumeSlider = new Slider(0, 1, 0.5);
         mediaPlayer.volumeProperty().bind(volumeSlider.valueProperty());
-
+        volumeSlider.setStyle("-fx-background-color: #2E2E2E; -fx-color: #2E2E2E;");
         HBox root2 = new HBox(15, playPauseBtn, volumeSlider);
         root2.setStyle("-fx-padding: 20; -fx-alignment: center;");
 
@@ -213,9 +214,9 @@ public class Main extends Application {
         hardLevel.setPrefSize(200, 60);
 
 
-        easyLevel.setStyle("-fx-background-color: #e74c3c; -fx-text-fill: white;");
-        interLevel.setStyle(("-fx-background-color: #0A7500; -fx-text-fill: white;"));
-        hardLevel.setStyle(("-fx-background-color: #0000FF; -fx-text-fill: white;"));
+        easyLevel.setStyle("-fx-background-color: #2E2E2E; -fx-text-fill: white;");
+        interLevel.setStyle(("-fx-background-color: #2E2E2E; -fx-text-fill: white;"));
+        hardLevel.setStyle(("-fx-background-color: #2E2E2E; -fx-text-fill: white;"));
 
         easyLevel.setOnAction(e -> {
             gameLevel = easyLevel.getText();
@@ -235,7 +236,7 @@ public class Main extends Application {
         Scene scene = new Scene(levelBox,800,400);
 
 
-
+        levelBox.setStyle("-fx-background-color: #00402C;");
 
         gameLevelStage.setTitle("Select level");
         gameLevelStage.setScene(scene);
@@ -251,7 +252,7 @@ public class Main extends Application {
         imagesBox.setAlignment(Pos.CENTER);
         imagesBox.setStyle("-fx-padding: 20;");
 
-        ImageView map1Image = new ImageView(new Image("images/Screenshot 2025-08-03 173340.png"));
+        ImageView map1Image = new ImageView(new Image("images/Screenshot 2025-09-02 021125.png"));
         map1Image.setFitWidth(120);
         map1Image.setPreserveRatio(true);
         map1Image.setStyle("-fx-cursor: hand;");
@@ -261,12 +262,16 @@ public class Main extends Application {
         });
 
         Label map1Name = new Label("first map");
+        map1Name.setTextFill(Color.WHITE);
         VBox map1Box = new VBox(5, map1Image, map1Name);
         map1Box.setAlignment(Pos.CENTER);
 
         imagesBox.getChildren().addAll(map1Box);
 
         Scene scene = new Scene(imagesBox, 800, 400);
+
+
+        imagesBox.setStyle("-fx-background-color: #00402C;");
         mapSelectionStage.setTitle("Select a Map");
         mapSelectionStage.setScene(scene);
         mapSelectionStage.show();
