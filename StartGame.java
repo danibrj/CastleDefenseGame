@@ -34,7 +34,8 @@ public class StartGame {
     private ImageView selectedMissile = null;
     private boolean missileInMotion = false;
     private List<ImageView> missiles = new ArrayList<>();
-    private List<Point2D> missileStartPositions = Arrays.asList(
+    private Point2D removeRocket;
+    private List<Point2D> missileStartPositions = new ArrayList<>(Arrays.asList(
             new Point2D(1255, 203),   // موشک 1
             new Point2D(1255, 303),    // موشک 2
             new Point2D(1255, 553),    // موشک 3
@@ -43,7 +44,7 @@ public class StartGame {
 //            new Point2D(1255, 203),
 //            new Point2D(1255, 203),
 //            new Point2D(1255, 203)// موشک 5
-    );
+    ));
 
     private double mouseX, mouseY;
     private double zoomFactor = 1.0;
@@ -167,6 +168,12 @@ public class StartGame {
                 StackPane tileStack = createBaseTile(type);
 
                 Point currentPoint = new Point(row, col);
+
+                Point ppp = new Point(9,13);
+
+                if(ppp.equals(currentPoint)){
+
+                }
 
 //                if (forWar.equals(currentPoint)) addWarButton(tileStack);
                 if (mines.contains(currentPoint)) addMine(tileStack);
@@ -470,11 +477,61 @@ public class StartGame {
 
 
         //-------------------------------------------
+        Media explosionSound2 = new Media(Paths.get("audios/big_explosion_sfx_2.mp3").toUri().toString());
+        MediaPlayer explosionSoundPlayer2 = new MediaPlayer(explosionSound2);
 
 
         PauseTransition delay4 = new PauseTransition(Duration.seconds(28));
-        delay4.setOnFinished(e -> planeMove32.play());
+        delay4.setOnFinished(e -> {
+            planeMove32.play();
+
+            AnimationTimer checker = new AnimationTimer() {
+                @Override
+                public void handle(long now) {
+                    // چون حرکت با TranslateTransition هست
+                    double x = plane32.getLayoutX() + plane32.getTranslateX();
+                    double y = plane32.getLayoutY() + plane32.getTranslateY();
+
+                    // مثلا وقتی رسید به x=650 و y=450
+                    if (x >= 650 && Math.abs(y - 450) < 5) {
+
+                        ImageView explosion = new ImageView(new Image("images/firepng.parspng.com-6-300x300.png"));
+                        explosion.setFitWidth(50);
+                        explosion.setFitHeight(50);
+                        explosion.setLayoutX(660);
+                        explosion.setLayoutY(460);
+                        root.getChildren().add(explosion);
+                        explosionSoundPlayer2.play();
+                        PauseTransition pause2 = new PauseTransition(Duration.seconds(1.0));
+                        pause2.setOnFinished(ev -> {
+                            root.getChildren().remove(explosion);
+                        });
+                        pause2.play();
+                        removeRocket = missileStartPositions.get(4);
+
+                        PauseTransition pause3 = new PauseTransition(Duration.seconds(1.5));
+                        pause3.setOnFinished(ev -> {
+                            ImageView explosion2 = new ImageView(new Image("images/ppp11.png"));
+                            explosion2.setFitWidth(50);
+                            explosion2.setFitHeight(50);
+                            explosion2.setLayoutX(660);
+                            explosion2.setLayoutY(460);
+                            root.getChildren().add(explosion2);
+                        });
+                        pause3.play();
+
+
+
+
+                        this.stop(); // فقط یکبار اجرا بشه
+                    }
+                }
+            };
+            checker.start();
+
+        });
         delay4.play();
+
 
         PauseTransition delay10 = new PauseTransition(Duration.seconds(50));
         delay10.setOnFinished(e -> planeMove22.play());
@@ -548,34 +605,37 @@ public class StartGame {
 
 
 // ساخت چند موشک
-        for (int i = 0; i < 5; i++) {
-            Image missileImg = new Image("images/towerDefense_tile251.png");
-            ImageView missile = new ImageView(missileImg);
-            missile.setRotate(270);
-            missile.setFitWidth(50);
-            missile.setFitHeight(50);
+        for (int i = 0; i < missileStartPositions.size(); i++) {
+            if(!missileStartPositions.get(i).equals(removeRocket)) {
+                Image missileImg = new Image("images/towerDefense_tile251.png");
+                ImageView missile = new ImageView(missileImg);
+                missile.setRotate(270);
+                missile.setFitWidth(50);
+                missile.setFitHeight(50);
 
-            Point2D startPos = missileStartPositions.get(i);
-            missile.setLayoutX(startPos.getX());
-            missile.setLayoutY(startPos.getY());
+                Point2D startPos = missileStartPositions.get(i);
+                missile.setLayoutX(startPos.getX());
+                missile.setLayoutY(startPos.getY());
 
-            // ذخیره موقعیت اولیه در UserData
+
+                // ذخیره موقعیت اولیه در UserData
 //            missile.setUserData(new Point2D(missileStartX, currentMissileStartY));
 
 //            int index = i;
-            // انتخاب موشک با کلیک
-            missile.setOnMouseClicked(e -> {
-                selectedMissile = missile;
-                System.out.println("موشک شماره " + (missiles.indexOf(missile) + 1) + " انتخاب شد!");
+                // انتخاب موشک با کلیک
+                missile.setOnMouseClicked(e -> {
+                    selectedMissile = missile;
+                    System.out.println("موشک شماره " + (missiles.indexOf(missile) + 1) + " انتخاب شد!");
 
-                missiles.forEach(m -> m.setStyle(""));
-                missile.setStyle("-fx-effect: dropshadow(gaussian, lime, 20, 0.5, 0, 0);");
+                    missiles.forEach(m -> m.setStyle(""));
+                    missile.setStyle("-fx-effect: dropshadow(gaussian, lime, 20, 0.5, 0, 0);");
 
 //                pane.requestFocus();
-            });
+                });
 
-            missiles.add(missile);
-            root.getChildren().add(missile);
+                missiles.add(missile);
+                root.getChildren().add(missile);
+            }
 
 //            missile.toFront();
         }
