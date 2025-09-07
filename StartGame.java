@@ -27,6 +27,13 @@ import java.util.concurrent.atomic.AtomicReference;
 
 public class StartGame {
 
+//    private Main mainApp;
+//
+//    public StartGame(Main mainApp) { // ← کانستراکتور برای گرفتن Main
+//        this.mainApp = mainApp;
+//    }
+
+
     private static final int TILE_SIZE = 50;
     private List<ImageView> minesImage = new ArrayList<>();
     private final Random random = new Random();
@@ -57,6 +64,12 @@ public class StartGame {
 
     private IntegerProperty currentCoins = new SimpleIntegerProperty(15);
     private int maxCoins = 100;
+
+    private AudioManager audioManager;
+
+    public AudioManager getAudioManager() {
+        return audioManager;
+    }
     // مسیرهای مختلف
     private final List<List<Point>> allPaths = Arrays.asList(
             Arrays.asList(new Point(3, 18), new Point(3, 17), new Point(3, 16), new Point(4, 16),
@@ -200,11 +213,11 @@ public class StartGame {
         }
 
         Media sound = new Media(Paths.get("audios/Dramatic Horn Sound Effect.mp3").toUri().toString());
-        MediaPlayer mediaPlayer = new MediaPlayer(sound);
+        MediaPlayer mediaPlayer = AudioManager.getInstance().register(new MediaPlayer(sound));
         Media sound2 = new Media(Paths.get("audios/war effect.mp3").toUri().toString());
-        MediaPlayer mediaPlayer2 = new MediaPlayer(sound2);
+        MediaPlayer mediaPlayer2 = AudioManager.getInstance().register(new MediaPlayer(sound2));
         Media sound3 = new Media(Paths.get("audios/war.mp3").toUri().toString());
-        MediaPlayer mediaPlayer3 = new MediaPlayer(sound3);
+        MediaPlayer mediaPlayer3 = AudioManager.getInstance().register(new MediaPlayer(sound3));
         mediaPlayer3.setVolume(0.1);
         mediaPlayer.play();
 //        mediaPlayer.setOnEndOfMedia(() -> {
@@ -243,6 +256,7 @@ public class StartGame {
                 soldier.setLayoutY(path.get(0).y * TILE_SIZE + (TILE_SIZE - soldier.getFitHeight()) / 2);
 
             }
+            GameOver gameOver = new GameOver(this);
 
             AnimationTimer timer = new AnimationTimer() {
                 int currentTargetIndex = 1;
@@ -263,7 +277,6 @@ public class StartGame {
                         // شرط پایان بازی
                         if (health.get() <= 33 && !gameOverShown) {
                             gameOverShown = true;
-                            GameOver gameOver = new GameOver();
                             gameOver.show(stage); // همون استیج اصلیتو پاس بده
                         }
                         return;
@@ -478,7 +491,7 @@ public class StartGame {
 
         //-------------------------------------------
         Media explosionSound2 = new Media(Paths.get("audios/big_explosion_sfx_2.mp3").toUri().toString());
-        MediaPlayer explosionSoundPlayer2 = new MediaPlayer(explosionSound2);
+        MediaPlayer explosionSoundPlayer2 = AudioManager.getInstance().register(new MediaPlayer(explosionSound2));
 
 
         PauseTransition delay4 = new PauseTransition(Duration.seconds(28));
@@ -542,10 +555,10 @@ public class StartGame {
         delay6.play();
 
         Media AirRaidSirenSound = new Media(Paths.get("audios/Air Raid Siren with battlefield sound in the background.mp3").toUri().toString());
-        MediaPlayer AirRaidSirenSoundPlayer = new MediaPlayer(AirRaidSirenSound);
+        MediaPlayer AirRaidSirenSoundPlayer = AudioManager.getInstance().register(new MediaPlayer(AirRaidSirenSound));
 
         Media planeSound = new Media(Paths.get("audios/in-the-F-14-Tomcat.mp3").toUri().toString());
-        planeSoundPlayer = new MediaPlayer(planeSound);
+        planeSoundPlayer = AudioManager.getInstance().register(new MediaPlayer(planeSound));
 
 
         PauseTransition delay = new PauseTransition(Duration.seconds(19));
@@ -590,7 +603,7 @@ public class StartGame {
                     root.getChildren().remove(move.getValue());
                     if (health.get() <= 33 && !gameOverShown) {
                         gameOverShown = true;
-                        GameOver gameOver = new GameOver();
+                        GameOver gameOver = new GameOver(this);
                         gameOver.show(stage);
 
                     }
@@ -931,7 +944,7 @@ public class StartGame {
 //        missileInMotion = true;
 
         Media rocketSound = new Media(Paths.get("audios/missile launch sound.mp3").toUri().toString());
-        MediaPlayer rocketSoundPlayer = new MediaPlayer(rocketSound);
+        MediaPlayer rocketSoundPlayer = AudioManager.getInstance().register(new MediaPlayer(rocketSound));
         rocketSoundPlayer.play();
 
         // پیدا کردن موقعیت اولیه این موشک خاص
@@ -946,7 +959,7 @@ public class StartGame {
         missileMove.setToX(-1300);
 
         Media explosionSound = new Media(Paths.get("audios/big_explosion_sfx_2.mp3").toUri().toString());
-        MediaPlayer explosionSoundPlayer = new MediaPlayer(explosionSound);
+        MediaPlayer explosionSoundPlayer = AudioManager.getInstance().register(new MediaPlayer(explosionSound));
 
         // چک برخورد
         AnimationTimer collisionCheck = new AnimationTimer() {

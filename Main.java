@@ -1,3 +1,4 @@
+import javafx.animation.PauseTransition;
 import javafx.application.Application;
 import javafx.geometry.Pos;
 import javafx.scene.control.*;
@@ -15,10 +16,12 @@ import javafx.scene.Scene;
 
 
 import javafx.scene.media.Media;
+import javafx.util.Duration;
 
 import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.ObjectInputStream;
+import java.nio.file.Paths;
 import java.util.Locale;
 
 public class Main extends Application {
@@ -32,9 +35,16 @@ public class Main extends Application {
     private Stage gameLevelStage = null;
     private boolean isPlaying = false;
     private String gameLevel;
+    private AudioManager audioManager;
+
+    public AudioManager getAudioManager() {
+        return audioManager;
+    }
+
     @Override
     public void start(Stage stage) {
         stage.setResizable(false);
+        audioManager = new AudioManager();
 
         String[][] map = {
                 {"images/towerDefense_tile029", "images/towerDefense_tile029", "images/towerDefense_tile030", "images/towerDefense_tile023", "images/towerDefense_tile157", "images/towerDefense_tile157", "images/towerDefense_tile157", "images/towerDefense_tile157", "images/towerDefense_tile157", "images/towerDefense_tile157", "images/towerDefense_tile157", "images/towerDefense_tile157", "images/towerDefense_tile157", "images/towerDefense_tile157", "images/towerDefense_tile157", "images/towerDefense_tile157", "images/towerDefense_tile157", "images/towerDefense_tile157", "images/towerDefense_tile157", "images/towerDefense_tile157", "images/towerDefense_tile157", "images/towerDefense_tile157", "images/towerDefense_tile157", "images/towerDefense_tile157", "images/towerDefense_tile157", "images/towerDefense_tile157", "images/towerDefense_tile157"},
@@ -84,6 +94,13 @@ public class Main extends Application {
     }
 
     public void menu(Stage stage){
+        Media welcome = new Media(Paths.get("audios/Audio_250993.mp3").toUri().toString());
+        MediaPlayer welcomePlay = AudioManager.getInstance().register(new MediaPlayer(welcome));
+
+        PauseTransition delay = new PauseTransition(Duration.seconds(1));
+        delay.setOnFinished(e -> welcomePlay.play());
+        delay.play();
+
         Label label = new Label("welcome to game");
         label.setStyle("-fx-font-size: 40px;");
         Button bt1 = new Button("start new game");
@@ -107,7 +124,7 @@ public class Main extends Application {
 //------------------------------------------------------------
         Media media = new Media(getClass().getResource("/audios/war2.mp3").toExternalForm());
 
-        MediaPlayer mediaPlayer = new MediaPlayer(media);
+        MediaPlayer mediaPlayer = AudioManager.getInstance().register(new MediaPlayer(media));
 
         // لود آیکون‌ها
         Image playIcon = new Image(getClass().getResource("/images/Picsart_25-08-08_04-20-04-669.png").toExternalForm());
@@ -203,7 +220,7 @@ public class Main extends Application {
         gameLevelStage = new Stage();
         HBox levelBox = new HBox(20);
         levelBox.setAlignment((Pos.CENTER));
-        levelBox.setStyle("-fx-padding: 20;");
+//        levelBox.setStyle("-fx-padding: 20;-fx-width:800px;-fx-height:400px; -fx-background-image: images/back.png");
 
         Button easyLevel = new Button("Easy");
         Button interLevel = new Button("intermediate");
@@ -231,9 +248,15 @@ public class Main extends Application {
             System.out.println("user select hard level");
         });
 
+
         levelBox.getChildren().addAll(easyLevel,interLevel,hardLevel);
 
+
+        levelBox.getStyleClass().add("root3");
+
         Scene scene = new Scene(levelBox,800,400);
+
+        scene.getStylesheets().add(getClass().getResource("/style.css").toExternalForm());
 
 
         levelBox.setStyle("-fx-background-color: #00402C;");
@@ -267,8 +290,11 @@ public class Main extends Application {
         map1Box.setAlignment(Pos.CENTER);
 
         imagesBox.getChildren().addAll(map1Box);
+        imagesBox.getStyleClass().add("root4");
 
         Scene scene = new Scene(imagesBox, 800, 400);
+
+        scene.getStylesheets().add(getClass().getResource("/style.css").toExternalForm());
 
 
         imagesBox.setStyle("-fx-background-color: #00402C;");
@@ -286,6 +312,13 @@ public class Main extends Application {
         return null;
     }
 
+    public void restart(Stage stage) {
+        try {
+            start(stage); // برنامه دوباره از اول شروع میشه
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
 
 
 }
