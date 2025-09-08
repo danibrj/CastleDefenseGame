@@ -283,7 +283,7 @@ public class StartGame {
             }
             AnimationTimer timer = new AnimationTimer() {
                 int currentTargetIndex = 1;
-                double speed = 3.0;
+                double speed = 0.3;
 
                 @Override
                 public void handle(long now) {
@@ -785,7 +785,7 @@ public class StartGame {
         // --- پنل سمت راست (تایمر و سطح) ---
         Label timeTitle = new Label("Elapsed time:");
         timeTitle.getStyleClass().add("time_label");
-        Label timerLabel = new Label("00:00");
+        Label timerLabel = new Label("01:00");
         timerLabel.getStyleClass().add("time_label2");
         timeTitle.setTranslateX(5);
         timerLabel.setTranslateX(5);
@@ -968,15 +968,32 @@ public class StartGame {
         spp.requestFocus();
 
         // تایمر ثانیه‌شمار
-        IntegerProperty totalSeconds = new SimpleIntegerProperty(0);
-        Timeline timeline = new Timeline(new KeyFrame(Duration.seconds(1), e -> {
-            totalSeconds.set(totalSeconds.get() + 1);
-            int minutes = totalSeconds.get() / 60;
-            int seconds = totalSeconds.get() % 60;
-            timerLabel.setText(String.format(Locale.ENGLISH, "%02d:%02d", minutes, seconds));
-        }));
-        timeline.setCycleCount(Timeline.INDEFINITE);
-        timeline.play();
+        int totalSeconds = 1 * 60; // 5 دقیقه = 300 ثانیه
+        IntegerProperty timeLeft = new SimpleIntegerProperty(totalSeconds);
+
+        Timeline[] countdown = new Timeline[1]; // آرایه یک‌خونه‌ای برای نگه داشتن رفرنس
+
+        countdown[0] = new Timeline(
+                new KeyFrame(Duration.seconds(1), e -> {
+                    timeLeft.set(timeLeft.get() - 1);
+
+                    // آپدیت متن تایمر
+                    int minutes = timeLeft.get() / 60;
+                    int seconds = timeLeft.get() % 60;
+                    timerLabel.setText(String.format("%02d:%02d", minutes, seconds));
+
+                    // وقتی زمان تموم شد
+                    if (timeLeft.get() <= 0 && !gameOverShown) {
+                        countdown[0].stop();
+                        System.out.println("🎉 تبریک! شما برنده شدید!");
+                        WinGame winGame = new WinGame(mainApp);
+                        winGame.show(stage);
+                    }
+                })
+        );
+
+        countdown[0].setCycleCount(totalSeconds);
+        countdown[0].play();
 
         stage.setScene(gameScene);
     }
