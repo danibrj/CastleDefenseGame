@@ -226,7 +226,7 @@ public class Main extends Application {
 //        levelBox.setStyle("-fx-padding: 20;-fx-width:800px;-fx-height:400px; -fx-background-image: images/back.png");
 
         Button easyLevel = new Button("Easy");
-        Button interLevel = new Button("intermediate");
+        Button interLevel = new Button("Intermediate");
         Button hardLevel = new Button("Hard");
 
         easyLevel.setPrefSize(200, 60);
