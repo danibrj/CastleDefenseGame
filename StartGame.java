@@ -265,14 +265,14 @@ public class StartGame {
         final int[] soldiersSpawned = {0};
         int soldiersPerWave = 10; // تعداد سرباز در هر موج
 
-//        if("Intermediate".equalsIgnoreCase(gameLevel)){
-//            soldiersPerWave = 15;
-//
-//        }
-//        else if("Hard".equalsIgnoreCase(gameLevel)){
-//            soldiersPerWave = 20;
-//
-//        }
+        if("Intermediate".equalsIgnoreCase(gameLevel)){
+            soldiersPerWave = 15;
+
+        }
+        else if("Hard".equalsIgnoreCase(gameLevel)){
+            soldiersPerWave = 20;
+
+        }
 
         int delayBetweenWaves = 50;  // فاصله بین موج‌ها (ثانیه)
         int totalWaves = 3;          // تعداد کل موج‌ها
