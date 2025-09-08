@@ -357,6 +357,24 @@ public class StartGame {
                                 soldier.setLayoutY(soldier.getLayoutY() + (dy / distance) * speed);
                             }
 
+                            // زاویه‌ی حرکت
+                            double targetAngle = Math.toDegrees(Math.atan2(dy, dx));
+                            double currentAngle = soldier.getRotate();
+
+                            // اختلاف زاویه (normalize به بازه‌ی -180 تا 180)
+                            double delta = targetAngle - currentAngle;
+                            if (delta > 180) delta -= 360;
+                            if (delta < -180) delta += 360;
+
+                            // مقدار کوچیک از اختلاف رو اعمال کن → نرم شدن چرخش
+                            double rotationSpeed = 5; // هر بار نهایتاً 5 درجه تغییر کنه
+                            if (Math.abs(delta) < rotationSpeed) {
+                                soldier.setRotate(targetAngle); // تقریباً رسیدیم
+                            } else {
+                                soldier.setRotate(currentAngle + Math.signum(delta) * rotationSpeed);
+                            }
+
+
                             // بررسی برخورد با مین
                             Iterator<ImageView> iterator = minesImage.iterator();
                             while (iterator.hasNext()) {
