@@ -179,8 +179,8 @@ public class StartGame {
         Set<Point> pTrees2 = Set.of(new Point(6, 15), new Point(6, 14), new Point(12, 15), new Point(12, 14));
 
         List<Point> mines = new ArrayList<>(List.of(
-                new Point(5, 9), new Point(4, 7), new Point(4, 14), new Point(5, 16), new Point(14, 12), new Point(13, 10), new Point(14, 17), new Point(13, 16),
-                new Point(4, 2), new Point(15, 2)
+                new Point(5, 9), new Point(4, 7), new Point(4, 14),new Point(4, 17), new Point(4, 21),new Point(5, 16), new Point(14, 12), new Point(13, 10), new Point(14, 17), new Point(13, 16),
+                new Point(4, 2), new Point(15, 2),new Point(11,4),new Point(7,4),new Point(8,24),new Point(9,24),new Point(6,23),new Point(11,23),new Point(14,21),new Point(19,21)
         ));
 
 //        List<Point> path = List.of(
@@ -262,142 +262,159 @@ public class StartGame {
 
         final int[] soldiersSpawned = {0};
 
-        Timeline spawner = new Timeline(new KeyFrame(Duration.seconds(1.0), e -> {
-            int index = soldiersSpawned[0] % soldierImages.length;
+        int soldiersPerWave = 15;    // تعداد سرباز در هر موج
+        int delayBetweenWaves = 50;  // فاصله بین موج‌ها (ثانیه)
+        int totalWaves = 3;          // تعداد کل موج‌ها
 
-            Image soldierImg = new Image(soldierImages[index]);
-            ImageView soldier = new ImageView(soldierImg);
-            soldier.setFitWidth(40);
-            soldier.setFitHeight(40);
-            pane.getChildren().add(soldier);
+        Runnable startWave = new Runnable() {
+            int currentWave = 0;
 
-            pane.setMouseTransparent(true);
-
-            // انتخاب مسیر به صورت تصادفی
-            List<Point> path = allPaths.get(random.nextInt(allPaths.size()));
-
-            if (!path.isEmpty()) {
-                soldier.setLayoutX(path.get(0).x * TILE_SIZE);
-                soldier.setLayoutY(path.get(0).y * TILE_SIZE + (TILE_SIZE - soldier.getFitHeight()) / 2);
-
-            }
-            AnimationTimer timer = new AnimationTimer() {
-                int currentTargetIndex = 1;
-                double speed = 0.3;
-
-                @Override
-                public void handle(long now) {
-
-                    if (gameOverShown) {
-                        this.stop();
-                        return;
-                    }
-
-                    if (currentTargetIndex >= path.size()) {
-                        // یعنی سرباز رسید ته مسیر → فرار کرد
-                        health.set(health.get() - 1);
-
-                        System.out.println("سرباز وارد قلعه شد!");
-
-                        // سرباز حذف بشه
-                        pane.getChildren().remove(soldier);
-                        this.stop();
-
-                        // شرط پایان بازی
-                        if (health.get() <= 33 && !gameOverShown) {
-                            gameOverShown = true;
-                            GameOver gameOver = new GameOver(mainApp);
-                            gameOver.show(stage); // همون استیج اصلیتو پاس بده
-                        }
-                        return;
-                    }
-                    ;
-
-                    Point target = path.get(currentTargetIndex);
-                    double targetX = target.x * TILE_SIZE + TILE_SIZE / 2 - soldier.getFitWidth() / 2;
-                    double targetY = target.y * TILE_SIZE + TILE_SIZE / 2 - soldier.getFitHeight() / 2;
-
-                    double dx = targetX - soldier.getLayoutX();
-                    double dy = targetY - soldier.getLayoutY();
-                    double distance = Math.sqrt(dx * dx + dy * dy);
-
-                    if (distance < speed) {
-                        soldier.setLayoutX(targetX);
-                        soldier.setLayoutY(targetY);
-                        currentTargetIndex++;
-                    } else {
-                        soldier.setLayoutX(soldier.getLayoutX() + (dx / distance) * speed);
-                        soldier.setLayoutY(soldier.getLayoutY() + (dy / distance) * speed);
-                    }
-
-                    // بررسی برخورد با مین - استفاده از Iterator برای حذف ایمن
-                    Iterator<ImageView> iterator = minesImage.iterator();
-                    while (iterator.hasNext()) {
-                        ImageView mine = iterator.next();
-
-                        // فقط مین‌های فعال رو بررسی کن
-                        if (!"active".equals(mine.getUserData())) {
-                            continue;
-                        }
-
-                        Point2D soldierPos = soldier.localToScene(0, 0);
-                        Point2D minePos = mine.localToScene(0, 0);
-
-                        int soldierTileX = (int) (soldierPos.getX() / TILE_SIZE);
-                        int soldierTileY = (int) (soldierPos.getY() / TILE_SIZE);
-
-                        int mineTileX = (int) (minePos.getX() / TILE_SIZE);
-                        int mineTileY = (int) (minePos.getY() / TILE_SIZE);
-
-                        if (soldierTileX == mineTileX && soldierTileY == mineTileY) {
-                            System.out.println(" سرباز به مین برخورد کرد!");
-                            // سرباز رو همون لحظه حذف کن
-                            this.stop();
-                            pane.getChildren().remove(soldier);
-
-                            asset.set(asset.get() + 2);
-                            currentCoins.set(currentCoins.get() + 2);
-
-                            // صدا
-                            Media mineSound = new Media(Paths.get("audios/1629287032_B1yS9.mp3").toUri().toString());
-                            MediaPlayer mpmines = AudioManager.getInstance().register(new MediaPlayer(mineSound));
-                            mpmines.play();
-
-
-
-
-                            // مین رو غیر فعال کن
-                            mine.setUserData("exploded");
-
-                            // تصویر انفجار روی مین
-                            mine.setImage(new Image("images/towerDefense_tile021.png"));
-
-                            // استفاده از Iterator برای حذف ایمن از لیست
-                            iterator.remove();
-
-                            // بعد از نیم ثانیه، مین کامل حذف بشه
-                            PauseTransition pause = new PauseTransition(Duration.seconds(0.5));
-                            pause.setOnFinished(ev -> {
-                                pane.getChildren().remove(mine);
-                            });
-                            mainApp.getGameManager().register(pause);
-                            pause.play();
-
-                            break; // از حلقه بیا بیرون
-                        }
-
-
-                    }
+            @Override
+            public void run() {
+                if (currentWave >= totalWaves) {
+                    System.out.println(" همه موج‌ها تموم شدن!");
+                    return;
                 }
-            };
-            mainApp.getGameManager().register(timer);
-            timer.start();
 
-            soldiersSpawned[0]++;
-        }));
+                System.out.println(" Wave " + (currentWave + 1) + " شروع شد!");
 
-        spawner.setCycleCount(30); // تعداد کل سربازها
-        spawner.play();
+                Timeline spawner = new Timeline(new KeyFrame(Duration.seconds(2.0), e -> {
+                    int index = soldiersSpawned[0] % soldierImages.length;
+
+                    Image soldierImg = new Image(soldierImages[index]);
+                    ImageView soldier = new ImageView(soldierImg);
+                    soldier.setFitWidth(40);
+                    soldier.setFitHeight(40);
+                    pane.getChildren().add(soldier);
+
+                    pane.setMouseTransparent(true);
+
+                    // انتخاب مسیر تصادفی
+                    List<Point> path = allPaths.get(random.nextInt(allPaths.size()));
+
+                    if (!path.isEmpty()) {
+                        soldier.setLayoutX(path.get(0).x * TILE_SIZE);
+                        soldier.setLayoutY(path.get(0).y * TILE_SIZE + (TILE_SIZE - soldier.getFitHeight()) / 2);
+                    }
+
+                    AnimationTimer timer = new AnimationTimer() {
+                        int currentTargetIndex = 1;
+                        double speed = 0.3;
+
+                        @Override
+                        public void handle(long now) {
+
+                            if (gameOverShown) {
+                                this.stop();
+                                return;
+                            }
+
+                            if (currentTargetIndex >= path.size()) {
+                                // یعنی سرباز رسید ته مسیر → فرار کرد
+                                health.set(health.get() - 1);
+
+                                System.out.println(" سرباز وارد قلعه شد!");
+
+                                // حذف سرباز
+                                pane.getChildren().remove(soldier);
+                                this.stop();
+
+                                // شرط پایان بازی
+                                if (health.get() <= 33 && !gameOverShown) {
+                                    gameOverShown = true;
+                                    GameOver gameOver = new GameOver(mainApp);
+                                    gameOver.show(stage); // همون استیج اصلی
+                                }
+                                return;
+                            }
+
+                            Point target = path.get(currentTargetIndex);
+                            double targetX = target.x * TILE_SIZE + TILE_SIZE / 2 - soldier.getFitWidth() / 2;
+                            double targetY = target.y * TILE_SIZE + TILE_SIZE / 2 - soldier.getFitHeight() / 2;
+
+                            double dx = targetX - soldier.getLayoutX();
+                            double dy = targetY - soldier.getLayoutY();
+                            double distance = Math.sqrt(dx * dx + dy * dy);
+
+                            if (distance < speed) {
+                                soldier.setLayoutX(targetX);
+                                soldier.setLayoutY(targetY);
+                                currentTargetIndex++;
+                            } else {
+                                soldier.setLayoutX(soldier.getLayoutX() + (dx / distance) * speed);
+                                soldier.setLayoutY(soldier.getLayoutY() + (dy / distance) * speed);
+                            }
+
+                            // بررسی برخورد با مین
+                            Iterator<ImageView> iterator = minesImage.iterator();
+                            while (iterator.hasNext()) {
+                                ImageView mine = iterator.next();
+
+                                if (!"active".equals(mine.getUserData())) {
+                                    continue;
+                                }
+
+                                Point2D soldierPos = soldier.localToScene(0, 0);
+                                Point2D minePos = mine.localToScene(0, 0);
+
+                                int soldierTileX = (int) (soldierPos.getX() / TILE_SIZE);
+                                int soldierTileY = (int) (soldierPos.getY() / TILE_SIZE);
+
+                                int mineTileX = (int) (minePos.getX() / TILE_SIZE);
+                                int mineTileY = (int) (minePos.getY() / TILE_SIZE);
+
+                                if (soldierTileX == mineTileX && soldierTileY == mineTileY) {
+                                    System.out.println(" سرباز به مین برخورد کرد!");
+                                    this.stop();
+                                    pane.getChildren().remove(soldier);
+
+                                    asset.set(asset.get() + 2);
+                                    currentCoins.set(currentCoins.get() + 2);
+
+                                    Media mineSound = new Media(Paths.get("audios/1629287032_B1yS9.mp3").toUri().toString());
+                                    MediaPlayer mpmines = AudioManager.getInstance().register(new MediaPlayer(mineSound));
+                                    mpmines.play();
+
+                                    // مین منفجر بشه
+                                    mine.setUserData("exploded");
+                                    mine.setImage(new Image("images/towerDefense_tile021.png"));
+
+                                    iterator.remove();
+
+                                    PauseTransition pause = new PauseTransition(Duration.seconds(0.5));
+                                    pause.setOnFinished(ev -> {
+                                        pane.getChildren().remove(mine);
+                                    });
+                                    mainApp.getGameManager().register(pause);
+                                    pause.play();
+
+                                    break;
+                                }
+                            }
+                        }
+                    };
+                    mainApp.getGameManager().register(timer);
+                    timer.start();
+
+                    soldiersSpawned[0]++;
+                }));
+
+                spawner.setCycleCount(soldiersPerWave); // سربازهای این موج
+                spawner.setOnFinished(ev -> {
+                    System.out.println("Wave " + (currentWave + 1) + " تموم شد!");
+                    currentWave++;
+
+                    // بعد از پایان موج، 20 ثانیه صبر کن تا بعدی شروع بشه
+                    PauseTransition pause = new PauseTransition(Duration.seconds(delayBetweenWaves));
+                    pause.setOnFinished(ev2 -> this.run());
+                    pause.play();
+                });
+                spawner.play();
+            }
+        };
+
+        // شروع موج اول
+        startWave.run();
 
 
         Pane root = new Pane();
@@ -785,7 +802,7 @@ public class StartGame {
         // --- پنل سمت راست (تایمر و سطح) ---
         Label timeTitle = new Label("Elapsed time:");
         timeTitle.getStyleClass().add("time_label");
-        Label timerLabel = new Label("01:00");
+        Label timerLabel = new Label("05:00");
         timerLabel.getStyleClass().add("time_label2");
         timeTitle.setTranslateX(5);
         timerLabel.setTranslateX(5);
@@ -968,7 +985,7 @@ public class StartGame {
         spp.requestFocus();
 
         // تایمر ثانیه‌شمار
-        int totalSeconds = 1 * 60; // 5 دقیقه = 300 ثانیه
+        int totalSeconds = 5 * 60; // 5 دقیقه = 300 ثانیه
         IntegerProperty timeLeft = new SimpleIntegerProperty(totalSeconds);
 
         Timeline[] countdown = new Timeline[1]; // آرایه یک‌خونه‌ای برای نگه داشتن رفرنس

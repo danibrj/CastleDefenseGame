@@ -197,6 +197,7 @@ public class Main extends Application {
                 alert.showAndWait();
                 return;
             }
+            welcomePlay.pause();
             StartGame startGame = new StartGame(this);
             mediaPlayer.pause();
             startGame.startGameWithMap(selectedMap, stage,gameLevel);
