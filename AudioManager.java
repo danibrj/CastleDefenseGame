@@ -9,7 +9,7 @@ public class AudioManager {
         return instance;
     }
 
-    private final List<MediaPlayer> players = new ArrayList<>();
+    private List<MediaPlayer> players = new ArrayList<>();
 
     // اضافه کردن یک پلیر به لیست
     public MediaPlayer register(MediaPlayer player) {

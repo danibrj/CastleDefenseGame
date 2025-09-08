@@ -27,11 +27,11 @@ import java.util.concurrent.atomic.AtomicReference;
 
 public class StartGame {
 
-//    private Main mainApp;
-//
-//    public StartGame(Main mainApp) { // ← کانستراکتور برای گرفتن Main
-//        this.mainApp = mainApp;
-//    }
+    private Main mainApp;
+
+    public StartGame(Main mainApp) { // ← کانستراکتور برای گرفتن Main
+        this.mainApp = mainApp;
+    }
 
 
     private static final int TILE_SIZE = 50;
@@ -59,17 +59,17 @@ public class StartGame {
     private List<ImageView> planes = new ArrayList<>();
     private MediaPlayer planeSoundPlayer;
     private IntegerProperty health = new SimpleIntegerProperty(37);
-    private Map<TranslateTransition,ImageView> moves = new HashMap<>();
+    private Map<TranslateTransition, ImageView> moves = new HashMap<>();
     private boolean gameOverShown = false;
 
     private IntegerProperty currentCoins = new SimpleIntegerProperty(15);
     private int maxCoins = 100;
 
-    private AudioManager audioManager;
-
-    public AudioManager getAudioManager() {
-        return audioManager;
-    }
+    //    private AudioManager audioManager;
+//
+//    public AudioManager getAudioManager() {
+//        return audioManager;
+//    }
     // مسیرهای مختلف
     private final List<List<Point>> allPaths = Arrays.asList(
             Arrays.asList(new Point(3, 18), new Point(3, 17), new Point(3, 16), new Point(4, 16),
@@ -111,6 +111,31 @@ public class StartGame {
                     new Point(22, 8), new Point(23, 8), new Point(24, 8),
                     new Point(25, 8), new Point(26, 8))
     );
+//    private List<AnimationTimer> timers = new ArrayList<>();
+//    private List<Timeline> timelines = new ArrayList<>();
+//
+//    public void registerTimer(AnimationTimer timer) {
+//        timers.add(timer);
+//    }
+//
+//    public void registerTimeline(Timeline timeline) {
+//        timelines.add(timeline);
+//    }
+//
+//    public void stopGame() {
+//        for (AnimationTimer t : timers) {
+//            t.stop();
+//        }
+//        timers.clear();
+//
+//        for (Timeline tl : timelines) {
+//            tl.stop();
+//        }
+//        timelines.clear();
+//
+//        AudioManager.getInstance().stopAll(); // قطع همه صداها
+//    }
+
 
     void startGameWithMap(String[][] map, Stage stage, String gameLevel) {
 
@@ -182,9 +207,9 @@ public class StartGame {
 
                 Point currentPoint = new Point(row, col);
 
-                Point ppp = new Point(9,13);
+                Point ppp = new Point(9, 13);
 
-                if(ppp.equals(currentPoint)){
+                if (ppp.equals(currentPoint)) {
 
                 }
 
@@ -256,15 +281,19 @@ public class StartGame {
                 soldier.setLayoutY(path.get(0).y * TILE_SIZE + (TILE_SIZE - soldier.getFitHeight()) / 2);
 
             }
-            GameOver gameOver = new GameOver(this);
-
             AnimationTimer timer = new AnimationTimer() {
                 int currentTargetIndex = 1;
-                double speed = 0.3;
+                double speed = 3.0;
 
                 @Override
                 public void handle(long now) {
-                    if (currentTargetIndex >= path.size()){
+
+                    if (gameOverShown) {
+                        this.stop();
+                        return;
+                    }
+
+                    if (currentTargetIndex >= path.size()) {
                         // یعنی سرباز رسید ته مسیر → فرار کرد
                         health.set(health.get() - 1);
 
@@ -277,10 +306,12 @@ public class StartGame {
                         // شرط پایان بازی
                         if (health.get() <= 33 && !gameOverShown) {
                             gameOverShown = true;
+                            GameOver gameOver = new GameOver(mainApp);
                             gameOver.show(stage); // همون استیج اصلیتو پاس بده
                         }
                         return;
-                    };
+                    }
+                    ;
 
                     Point target = path.get(currentTargetIndex);
                     double targetX = target.x * TILE_SIZE + TILE_SIZE / 2 - soldier.getFitWidth() / 2;
@@ -320,17 +351,20 @@ public class StartGame {
 
                         if (soldierTileX == mineTileX && soldierTileY == mineTileY) {
                             System.out.println(" سرباز به مین برخورد کرد!");
+                            // سرباز رو همون لحظه حذف کن
+                            this.stop();
+                            pane.getChildren().remove(soldier);
+
                             asset.set(asset.get() + 2);
                             currentCoins.set(currentCoins.get() + 2);
 
                             // صدا
                             Media mineSound = new Media(Paths.get("audios/1629287032_B1yS9.mp3").toUri().toString());
-                            MediaPlayer mpmines = new MediaPlayer(mineSound);
+                            MediaPlayer mpmines = AudioManager.getInstance().register(new MediaPlayer(mineSound));
                             mpmines.play();
 
-                            // سرباز رو همون لحظه حذف کن
-                            pane.getChildren().remove(soldier);
-                            this.stop();
+
+
 
                             // مین رو غیر فعال کن
                             mine.setUserData("exploded");
@@ -346,6 +380,7 @@ public class StartGame {
                             pause.setOnFinished(ev -> {
                                 pane.getChildren().remove(mine);
                             });
+                            mainApp.getGameManager().register(pause);
                             pause.play();
 
                             break; // از حلقه بیا بیرون
@@ -355,6 +390,7 @@ public class StartGame {
                     }
                 }
             };
+            mainApp.getGameManager().register(timer);
             timer.start();
 
             soldiersSpawned[0]++;
@@ -381,7 +417,7 @@ public class StartGame {
         planeMove.setFromX(0);
         planeMove.setToX(1500);
         planeMove.setCycleCount(1);
-        moves.put(planeMove,plane);
+        moves.put(planeMove, plane);
 //        planeMove.setOnFinished(e ->{
 //            if(root.getChildren().contains(plane)){
 //                health.set(health.get() - 1);
@@ -404,7 +440,7 @@ public class StartGame {
         planeMove2.setFromX(0);
         planeMove2.setToX(1500);
         planeMove2.setCycleCount(1);
-        moves.put(planeMove2,plane2);
+        moves.put(planeMove2, plane2);
 
 
         ImageView plane22 = new ImageView(new Image("images/Picsart_25-08-21_16-00-52-271.png"));
@@ -420,7 +456,7 @@ public class StartGame {
         planeMove22.setFromX(0);
         planeMove22.setToX(1500);
         planeMove22.setCycleCount(1);
-        moves.put(planeMove22,plane22);
+        moves.put(planeMove22, plane22);
 
 
         ImageView plane3 = new ImageView(new Image("images/Picsart_25-08-21_16-26-14-335.png"));
@@ -437,7 +473,7 @@ public class StartGame {
         planeMove3.setFromX(0);
         planeMove3.setToX(1500);
         planeMove3.setCycleCount(1);
-        moves.put(planeMove3,plane3);
+        moves.put(planeMove3, plane3);
 
 
         ImageView plane32 = new ImageView(new Image("images/Picsart_25-08-21_16-26-14-335.png"));
@@ -454,7 +490,7 @@ public class StartGame {
         planeMove32.setFromX(0);
         planeMove32.setToX(1500);
         planeMove32.setCycleCount(1);
-        moves.put(planeMove32,plane32);
+        moves.put(planeMove32, plane32);
 
 
         ImageView plane4 = new ImageView(new Image("images/Picsart_25-08-21_16-00-52-271.png"));
@@ -470,7 +506,7 @@ public class StartGame {
         planeMove4.setFromX(0);
         planeMove4.setToX(1500);
         planeMove4.setCycleCount(1);
-        moves.put(planeMove4,plane4);
+        moves.put(planeMove4, plane4);
 
 
         ImageView plane5 = new ImageView(new Image("images/Picsart_25-08-21_16-00-52-271.png"));
@@ -486,7 +522,7 @@ public class StartGame {
         planeMove5.setFromX(0);
         planeMove5.setToX(1500);
         planeMove5.setCycleCount(1);
-        moves.put(planeMove5,plane5);
+        moves.put(planeMove5, plane5);
 
 
         //-------------------------------------------
@@ -519,6 +555,7 @@ public class StartGame {
                         pause2.setOnFinished(ev -> {
                             root.getChildren().remove(explosion);
                         });
+                        mainApp.getGameManager().register(pause2);
                         pause2.play();
                         removeRocket = missileStartPositions.get(4);
 
@@ -531,38 +568,43 @@ public class StartGame {
                             explosion2.setLayoutY(460);
                             root.getChildren().add(explosion2);
                         });
+                        mainApp.getGameManager().register(pause3);
                         pause3.play();
-
-
 
 
                         this.stop(); // فقط یکبار اجرا بشه
                     }
                 }
             };
+            mainApp.getGameManager().register(checker);
             checker.start();
 
         });
+        mainApp.getGameManager().register(delay4);
+
         delay4.play();
 
 
         PauseTransition delay10 = new PauseTransition(Duration.seconds(50));
         delay10.setOnFinished(e -> planeMove22.play());
+        mainApp.getGameManager().register(delay10);
         delay10.play();
 
         PauseTransition delay6 = new PauseTransition(Duration.seconds(98));
         delay6.setOnFinished(e -> planeMove3.play());
+        mainApp.getGameManager().register(delay6);
         delay6.play();
 
         Media AirRaidSirenSound = new Media(Paths.get("audios/Air Raid Siren with battlefield sound in the background.mp3").toUri().toString());
         MediaPlayer AirRaidSirenSoundPlayer = AudioManager.getInstance().register(new MediaPlayer(AirRaidSirenSound));
 
         Media planeSound = new Media(Paths.get("audios/in-the-F-14-Tomcat.mp3").toUri().toString());
-        planeSoundPlayer = AudioManager.getInstance().register(new MediaPlayer(planeSound));
+        planeSoundPlayer = (AudioManager.getInstance().register(new MediaPlayer(planeSound)));
 
 
         PauseTransition delay = new PauseTransition(Duration.seconds(19));
         delay.setOnFinished(e -> AirRaidSirenSoundPlayer.play());
+        mainApp.getGameManager().register(delay);
         delay.play();
 
 //        PauseTransition delay9 = new PauseTransition(Duration.seconds(79));
@@ -575,6 +617,7 @@ public class StartGame {
             planeMove32.play();
 
         });
+        mainApp.getGameManager().register(delay2);
         delay2.play();
 
         PauseTransition delay5 = new PauseTransition(Duration.seconds(99));
@@ -584,26 +627,29 @@ public class StartGame {
             planeMove4.play();
             planeMove5.play();
         });
+        mainApp.getGameManager().register(delay5);
         delay5.play();
 
         PauseTransition delay8 = new PauseTransition(Duration.seconds(99));
         delay8.setOnFinished(e -> planeSoundPlayer.play());
+        mainApp.getGameManager().register(delay8);
         delay8.play();
 
         PauseTransition delay3 = new PauseTransition(Duration.seconds(29));
         delay3.setOnFinished(e -> planeSoundPlayer.play());
+        mainApp.getGameManager().register(delay3);
         delay3.play();
 
         root.getChildren().addAll(planes);
 
-        for (Map.Entry<TranslateTransition,ImageView> move : moves.entrySet()) {
+        for (Map.Entry<TranslateTransition, ImageView> move : moves.entrySet()) {
             move.getKey().setOnFinished(e -> {
                 if (root.getChildren().contains(move.getValue())) {
                     health.set(health.get() - 1);
                     root.getChildren().remove(move.getValue());
                     if (health.get() <= 33 && !gameOverShown) {
                         gameOverShown = true;
-                        GameOver gameOver = new GameOver(this);
+                        GameOver gameOver = new GameOver(mainApp);
                         gameOver.show(stage);
 
                     }
@@ -619,7 +665,7 @@ public class StartGame {
 
 // ساخت چند موشک
         for (int i = 0; i < missileStartPositions.size(); i++) {
-            if(!missileStartPositions.get(i).equals(removeRocket)) {
+            if (!missileStartPositions.get(i).equals(removeRocket)) {
                 Image missileImg = new Image("images/towerDefense_tile251.png");
                 ImageView missile = new ImageView(missileImg);
                 missile.setRotate(270);
@@ -824,7 +870,7 @@ public class StartGame {
         healthTitle.setTranslateX(5);
 
         VBox vbox = new VBox(10);
-        vbox.getChildren().addAll(timeTitle, timerLabel, levelTitle, levelValue, assetTitle, fordtc1, fordtc2, fordtc3, fordtc4, fordtc5, fordtc6,healthTitle);
+        vbox.getChildren().addAll(timeTitle, timerLabel, levelTitle, levelValue, assetTitle, fordtc1, fordtc2, fordtc3, fordtc4, fordtc5, fordtc6, healthTitle);
         vbox.getStyleClass().add("root2");
         vbox.setPrefWidth(500);
 
@@ -849,7 +895,7 @@ public class StartGame {
         HBox hbox = new HBox(10, label, progressBar);
 
         VBox leftSide = new VBox();
-        leftSide.getChildren().addAll(grid,hbox);
+        leftSide.getChildren().addAll(grid, hbox);
 
         HBox gameRoot = new HBox();
         gameRoot.getChildren().addAll(leftSide, vbox);
@@ -1007,12 +1053,14 @@ public class StartGame {
             }
         };
 
+
         missileMove.setOnFinished(ev -> {
             collisionCheck.stop();
             resetMissile(missile, startX, startY);
         });
 
         missileMove.play();
+        mainApp.getGameManager().register(collisionCheck);
         collisionCheck.start();
     }
 
@@ -1195,28 +1243,28 @@ public class StartGame {
             tekrar(finalTowerImg, tileStack, buildIcon, angle);
         } else if (img.getUrl().contains("images/towerDefense_tile203.png") && asset.get() >= 2) {
             asset.set(asset.get() - 2);
-            currentCoins.set(currentCoins.get() -2);
+            currentCoins.set(currentCoins.get() - 2);
 
             tekrar(finalTowerImg, tileStack, buildIcon, angle);
             ;
         } else if (img.getUrl().contains("images/towerDefense_tile250.png") && asset.get() >= 3) {
             asset.set(asset.get() - 3);
-            currentCoins.set(currentCoins.get() -3);
+            currentCoins.set(currentCoins.get() - 3);
 
             tekrar(finalTowerImg, tileStack, buildIcon, angle);
         } else if (img.getUrl().contains("images/towerDefense_tile204.png") && asset.get() >= 4) {
             asset.set(asset.get() - 4);
-            currentCoins.set(currentCoins.get() -4);
+            currentCoins.set(currentCoins.get() - 4);
 
             tekrar(finalTowerImg, tileStack, buildIcon, angle);
         } else if (img.getUrl().contains("images/towerDefense_tile206.png") && asset.get() >= 5) {
             asset.set(asset.get() - 5);
-            currentCoins.set(currentCoins.get() -5);
+            currentCoins.set(currentCoins.get() - 5);
 
             tekrar(finalTowerImg, tileStack, buildIcon, angle);
         } else if (img.getUrl().contains("images/towerDefense_tile205.png") && asset.get() >= 6) {
             asset.set(asset.get() - 6);
-            currentCoins.set(currentCoins.get() -6);
+            currentCoins.set(currentCoins.get() - 6);
 
             tekrar(finalTowerImg, tileStack, buildIcon, angle);
         }

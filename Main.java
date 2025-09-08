@@ -35,16 +35,17 @@ public class Main extends Application {
     private Stage gameLevelStage = null;
     private boolean isPlaying = false;
     private String gameLevel;
-    private AudioManager audioManager;
+    private GameManager gameManager;
 
-    public AudioManager getAudioManager() {
-        return audioManager;
+    public GameManager getGameManager() {
+        return gameManager;
     }
 
     @Override
     public void start(Stage stage) {
         stage.setResizable(false);
-        audioManager = new AudioManager();
+//        audioManager = new AudioManager();
+        this.gameManager = new GameManager();
 
         String[][] map = {
                 {"images/towerDefense_tile029", "images/towerDefense_tile029", "images/towerDefense_tile030", "images/towerDefense_tile023", "images/towerDefense_tile157", "images/towerDefense_tile157", "images/towerDefense_tile157", "images/towerDefense_tile157", "images/towerDefense_tile157", "images/towerDefense_tile157", "images/towerDefense_tile157", "images/towerDefense_tile157", "images/towerDefense_tile157", "images/towerDefense_tile157", "images/towerDefense_tile157", "images/towerDefense_tile157", "images/towerDefense_tile157", "images/towerDefense_tile157", "images/towerDefense_tile157", "images/towerDefense_tile157", "images/towerDefense_tile157", "images/towerDefense_tile157", "images/towerDefense_tile157", "images/towerDefense_tile157", "images/towerDefense_tile157", "images/towerDefense_tile157", "images/towerDefense_tile157"},
@@ -99,6 +100,7 @@ public class Main extends Application {
 
         PauseTransition delay = new PauseTransition(Duration.seconds(1));
         delay.setOnFinished(e -> welcomePlay.play());
+        gameManager.register(delay);
         delay.play();
 
         Label label = new Label("welcome to game");
@@ -195,7 +197,7 @@ public class Main extends Application {
                 alert.showAndWait();
                 return;
             }
-            StartGame startGame = new StartGame();
+            StartGame startGame = new StartGame(this);
             mediaPlayer.pause();
             startGame.startGameWithMap(selectedMap, stage,gameLevel);
         });

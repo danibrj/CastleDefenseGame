@@ -10,9 +10,9 @@ import javafx.util.Duration;
 
 public class GameOver {
 
-    private final StartGame stg;  // نگه داشتن رفرنس به Main
+    private final Main stg;  // نگه داشتن رفرنس به Main
 
-    public GameOver(StartGame stg) {
+    public GameOver(Main stg) {
         this.stg = stg;
     }
 
@@ -32,12 +32,12 @@ public class GameOver {
         // بعد از 3 ثانیه برگرد منو
         PauseTransition delay = new PauseTransition(Duration.seconds(3));
         delay.setOnFinished(e -> {
-
-            stg.getAudioManager().stopAll();
+//            GameManager.getGins().stopAll();
+            stg.getGameManager().stopAll();
+            AudioManager.getInstance().stopAll();
             try {
                 // دوباره اجرای منو
-                Main main = new Main();
-                main.restart(primaryStage);  // دقیقا مثل بار اولی که برنامه اجرا شد
+                stg.start(primaryStage);  // دقیقا مثل بار اولی که برنامه اجرا شد
             } catch (Exception ex) {
                 ex.printStackTrace();
             }
