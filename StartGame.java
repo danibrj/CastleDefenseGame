@@ -971,39 +971,40 @@ public class StartGame {
         Scene gameScene = new Scene(spp, 1600, 1200);
         gameScene.getStylesheets().add(getClass().getResource("/style.css").toExternalForm());
 
-
+        //************************************************
 // بزرگنمایی
-        zoomInBtn.setOnAction(e -> {
-            zoomFactor *= 1.1;
-            applyZoom(grid);
-        });
-
-// کوچکنمایی
-        zoomOutBtn.setOnAction(e -> {
-            zoomFactor /= 1.1;
-            applyZoom(grid);
-        });
-
-//        double zoomFactor = 1.0;
-//        double mouseX;
-//        double mouseY;
-
-        // --- برای Drag موس (حرکت دوربین) ---
-        gameScene.setOnMousePressed(e -> {
-            mouseX = e.getSceneX();
-            mouseY = e.getSceneY();
-        });
-
-        gameScene.setOnMouseDragged(e -> {
-            double dx = e.getSceneX() - mouseX;
-            double dy = e.getSceneY() - mouseY;
-
-            grid.setTranslateX(grid.getTranslateX() + dx);
-            grid.setTranslateY(grid.getTranslateY() + dy);
-
-            mouseX = e.getSceneX();
-            mouseY = e.getSceneY();
-        });
+//        zoomInBtn.setOnAction(e -> {
+//            zoomFactor *= 1.1;
+//            applyZoom(spp);
+//        });
+//
+//// کوچکنمایی
+//        zoomOutBtn.setOnAction(e -> {
+//            zoomFactor /= 1.1;
+//            applyZoom(spp);
+//        });
+//
+////        double zoomFactor = 1.0;
+////        double mouseX;
+////        double mouseY;
+//
+//        // --- برای Drag موس (حرکت دوربین) ---
+//        gameScene.setOnMousePressed(e -> {
+//            mouseX = e.getSceneX();
+//            mouseY = e.getSceneY();
+//        });
+//
+//        gameScene.setOnMouseDragged(e -> {
+//            double dx = e.getSceneX() - mouseX;
+//            double dy = e.getSceneY() - mouseY;
+//
+//            spp.setTranslateX(spp.getTranslateX() + dx);
+//            spp.setTranslateY(spp.getTranslateY() + dy);
+//
+//            mouseX = e.getSceneX();
+//            mouseY = e.getSceneY();
+//        });
+        //************************************************
 // تابع مشترک برای اعمال بزرگنمایی
 
 
@@ -1046,9 +1047,9 @@ public class StartGame {
 //            mouseY = e.getSceneY();
 //        });
 
-        gameScene.setOnKeyPressed(e -> {
-            System.out.println("Key pressed: " + e.getCode());
-        });
+//        gameScene.setOnKeyPressed(e -> {
+//            System.out.println("Key pressed: " + e.getCode());
+//        });
 
 
 //        grid.setOnKeyPressed(e -> {
@@ -1105,15 +1106,15 @@ public class StartGame {
         stage.setScene(gameScene);
     }
 
-    private void applyZoom(GridPane grid) {
+    private void applyZoom(StackPane spp) {
         double minScale = 1.0;
         double maxScale = 5.0;
 
         if (zoomFactor < minScale) zoomFactor = minScale;
         if (zoomFactor > maxScale) zoomFactor = maxScale;
 
-        grid.setScaleX(zoomFactor);
-        grid.setScaleY(zoomFactor);
+        spp.setScaleX(zoomFactor);
+        spp.setScaleY(zoomFactor);
     }
 
     private void shootMissile(Pane root, ImageView missile) {

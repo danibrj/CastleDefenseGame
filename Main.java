@@ -179,8 +179,18 @@ public class Main extends Application {
         scene1.getStylesheets().add(getClass().getResource("/style.css").toExternalForm());
         scene1.getStylesheets().add("root");
 //        scene.getStylesheets().add(getClass().getResource("style.css").toExternalForm());
+        Media s1 = new Media(getClass().getResource("/audios/choose-level.mp3").toExternalForm());
+        MediaPlayer sp1 = AudioManager.getInstance().register(new MediaPlayer(s1));
+        sp1.setVolume(2);
+        Media s2 = new Media(getClass().getResource("/audios/choose-map.mp3").toExternalForm());
+        MediaPlayer sp2 = AudioManager.getInstance().register(new MediaPlayer(s2));
+        sp2.setVolume(2);
+
         //--------------------------------
         bt2.setOnAction(e -> {
+            sp2.stop();
+            sp2.seek(Duration.ZERO);
+            sp2.play();
             if (mapSelectionStage == null) {
                 openMapSelectionWindow();
             } else {
@@ -204,6 +214,9 @@ public class Main extends Application {
         });
 
         bt3.setOnAction(e ->{
+            sp1.stop();
+            sp1.seek(Duration.ZERO);
+            sp1.play();
             if (gameLevelStage == null) {
                 openGameLevelWindow();
             } else {
