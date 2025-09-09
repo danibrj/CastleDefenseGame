@@ -650,7 +650,7 @@ public class StartGame {
 
                         PauseTransition pause3 = new PauseTransition(Duration.seconds(1.5));
                         pause3.setOnFinished(ev -> {
-                            ImageView explosion2 = new ImageView(new Image("images/ppp11.png"));
+                            ImageView explosion2 = new ImageView(new Image("images/towerDefense_tile136.png"));
                             explosion2.setFitWidth(50);
                             explosion2.setFitHeight(50);
                             explosion2.setLayoutX(660);
@@ -1371,8 +1371,6 @@ public class StartGame {
         Image[] icons = new Image[]{
                 new Image("images/towerDefense_tile203.png"),
                 new Image("images/towerDefense_tile204.png"),
-                new Image("images/towerDefense_tile205.png"),
-                new Image("images/towerDefense_tile206.png"),
                 new Image("images/towerDefense_tile249.png"),
                 new Image("images/towerDefense_tile250.png")
         };
