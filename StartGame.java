@@ -116,31 +116,6 @@ public class StartGame {
                     new Point(22, 8), new Point(23, 8), new Point(24, 8),
                     new Point(25, 8), new Point(26, 8))
     );
-//    private List<AnimationTimer> timers = new ArrayList<>();
-//    private List<Timeline> timelines = new ArrayList<>();
-//
-//    public void registerTimer(AnimationTimer timer) {
-//        timers.add(timer);
-//    }
-//
-//    public void registerTimeline(Timeline timeline) {
-//        timelines.add(timeline);
-//    }
-//
-//    public void stopGame() {
-//        for (AnimationTimer t : timers) {
-//            t.stop();
-//        }
-//        timers.clear();
-//
-//        for (Timeline tl : timelines) {
-//            tl.stop();
-//        }
-//        timelines.clear();
-//
-//        AudioManager.getInstance().stopAll(); // قطع همه صداها
-//    }
-
 
     void startGameWithMap(String[][] map, Stage stage, String gameLevel) {
 
@@ -185,7 +160,10 @@ public class StartGame {
 
         Set<Point> pTrees = Set.of(
                 new Point(6, 17), new Point(6, 18), new Point(6, 19), new Point(6, 21),
-                new Point(12, 17), new Point(12, 18), new Point(12, 19), new Point(12, 21)
+                new Point(3, 12), new Point(3, 16), new Point(3, 18),
+                new Point(12, 17), new Point(12, 18), new Point(12, 19), new Point(12, 21),
+                new Point(15, 12), new Point(15, 16), new Point(15, 18)
+
         );
 
         Set<Point> pTrees2 = Set.of(new Point(6, 15), new Point(6, 14), new Point(12, 15), new Point(12, 14));
@@ -263,7 +241,25 @@ public class StartGame {
 //            mediaPlayer3.play();
 //        });
 
-        // --- سرباز: خارج از حلقه، یک نمونه تنها ---
+//        int soldiersPerWave = 10; // تعداد سرباز در هر موج
+//        int allEnemy = 30;
+//        if ("Intermediate".equalsIgnoreCase(gameLevel)) {
+//            soldiersPerWave = 15;
+//            allEnemy = 45;
+//
+//        } else if ("Hard".equalsIgnoreCase(gameLevel)) {
+//            soldiersPerWave = 20;
+//            allEnemy = 60;
+//        }
+//
+//
+//
+//        int finalAllEnemies = allEnemy;
+//        allEnem = finalAllEnemies;
+//        health.set(finalAllEnemies);
+//        int finalSoldiersPerWave = soldiersPerWave;
+
+// soldier:
         String[] soldierImages = {
                 "images/towerDefense_tile245.png",
                 "images/towerDefense_tile246.png",
@@ -285,13 +281,14 @@ public class StartGame {
             allEnemy = 60;
         }
 
-        int delayBetweenWaves = 50;  // فاصله بین موج‌ها (ثانیه)
-        int totalWaves = 3;          // تعداد کل موج‌ها
-
         int finalAllEnemies = allEnemy;
         allEnem = finalAllEnemies;
         health.set(finalAllEnemies);
         int finalSoldiersPerWave = soldiersPerWave;
+
+        int delayBetweenWaves = 50;  // فاصله بین موج‌ها (ثانیه)
+        int totalWaves = 3;          // تعداد کل موج‌ها
+
         Runnable startWave = new Runnable() {
             int currentWave = 0;
 
@@ -494,6 +491,12 @@ public class StartGame {
         startWave.run();
 
 
+//        Soldiers soldiers = new Soldiers(gameOverShown,allEnem);
+//        Pane pane = soldiers.show(finalSoldiersPerWave,health,allPaths,random,TILE_SIZE,mainApp,stage,speedImage,minesImage,asset,currentCoins);
+
+
+//        Pane root = new Pane();
+
         Pane root = new Pane();
         //-------------------------------------------
 
@@ -580,7 +583,7 @@ public class StartGame {
 
 
 // حرکت هواپیما
-        TranslateTransition planeMove32 = new TranslateTransition(Duration.seconds(20), plane32);
+        TranslateTransition planeMove32 = new TranslateTransition(Duration.seconds(2), plane32);
         planeMove32.setFromX(0);
         planeMove32.setToX(1500);
         planeMove32.setCycleCount(1);
@@ -781,7 +784,8 @@ public class StartGame {
                     System.out.println("موشک شماره " + (missiles.indexOf(missile) + 1) + " انتخاب شد!");
 
                     missiles.forEach(m -> m.setStyle(""));
-                    missile.setStyle("-fx-effect: dropshadow(gaussian, lime, 20, 0.5, 0, 0);");
+                    missile.setStyle("-fx-effect: dropshadow(gaussian, #FFA500, 20, 0.5, 0, 0);");
+
 
 //                pane.requestFocus();
                 });
@@ -792,89 +796,7 @@ public class StartGame {
 
 //            missile.toFront();
         }
-//        selectedMissile.set(missiles.get(0));
 
-
-//        TranslateTransition missileMove = new TranslateTransition(Duration.seconds(3), selectedMissile.get());
-//        missileMove.setFromX(0);
-//        missileMove.setToX(-1300);
-//
-//        // چک کردن برخورد
-//        AnimationTimer collisionCheck = new AnimationTimer() {
-//            @Override
-//            public void handle(long now) {
-//
-//                ImageView missile = selectedMissile.get();
-//
-//                if (missile == null) {
-//                    return; // هیچ موشکی انتخاب نشده، چیزی چک نکن
-//                }
-//
-//                if (plane.getBoundsInParent().intersects(selectedMissile.get().getBoundsInParent())) {
-//                    System.out.println("برخورد شد!");
-//                    Pane parent = (Pane) plane.getParent();
-//                    if (parent != null) {
-//                        root.getChildren().remove(plane);
-//                    }
-//
-//                    // موشک ریست میشه
-//                    missileMove.stop();
-//                    selectedMissile.get().setLayoutX(missileStartX);
-//                    selectedMissile.get().setLayoutY(missileStartY);
-//                    selectedMissile.get().setTranslateX(0);
-//                    selectedMissile.get().setTranslateY(0);
-//                    stop();
-//                }
-//            }
-//        };
-//
-//        missileMove.setOnFinished(ev -> {
-//            // وقتی مسیر تموم شد → موشک برگرده سرجای اول
-//            selectedMissile.get().setTranslateX(0);
-//            selectedMissile.get().setTranslateY(0);
-//            selectedMissile.get().setLayoutX(missileStartX);
-//            selectedMissile.get().setLayoutY(missileStartY);
-//            collisionCheck.stop();
-//        });
-//
-//        collisionCheck.start();
-
-        // حرکت موشک به سمت بالا
-//        TranslateTransition missileMove = new TranslateTransition(Duration.seconds(3), missile);
-//        missileMove.setFromX(0);
-//        missileMove.setToX(-1250);
-//        missileMove.setCycleCount(1);
-
-        // وقتی حرکت موشک تموم شد (به هر دلیلی)
-//        missileMove.setOnFinished(ev -> {
-//            missile.setLayoutX(missileStartX);
-//            missile.setLayoutY(missileStartY);
-//            missile.setTranslateX(0);
-//            missile.setTranslateY(0);
-//        });
-
-
-        // اضافه کردن به صفحه
-
-
-        // چک کردن برخورد
-        // چک کردن برخورد
-//        AnimationTimer collisionCheck = new AnimationTimer() {
-//            @Override
-//            public void handle(long now) {
-//                ImageView missile = selectedMissile.get();
-//                if (missile != null && plane.getBoundsInParent().intersects(missile.getBoundsInParent())) {
-//                    pane.getChildren().remove(plane);
-//
-//                    // همون لحظه موشک ریست شه
-//                    missile.setTranslateX(0);
-//                    missile.setTranslateY(0);
-//                    missile.setLayoutX(missileStartX);
-//                    missile.setLayoutY(missileStartY + (missiles.indexOf(missile) * 60));
-//                }
-//            }
-//        };
-//        collisionCheck.start();
 
         // --- پنل سمت راست (تایمر و سطح) ---
         Label timeTitle = new Label("Elapsed time:");
@@ -963,19 +885,19 @@ public class StartGame {
         healthTitle.setTranslateX(5);
         healthTitle.setTranslateX(5);
 
-        Button zoomInBtn = new Button("+");
-        Button zoomOutBtn = new Button("-");
-        zoomInBtn.setPrefSize(40, 40);
-        zoomOutBtn.setPrefSize(40, 40);
-        zoomInBtn.setStyle("-fx-text-fill: #16BD00; -fx-background-color: #000000;-fx-font-weight: bold;");
-        zoomOutBtn.setStyle("-fx-text-fill: #16BD00; -fx-background-color: #000000;-fx-font-weight: bold;");
-        HBox zoom = new HBox(5);
-        zoom.getChildren().addAll(zoomOutBtn, zoomInBtn);
-        zoom.setAlignment(Pos.BOTTOM_CENTER);
-        zoom.setPrefHeight(320);
+//        Button zoomInBtn = new Button("+");
+//        Button zoomOutBtn = new Button("-");
+//        zoomInBtn.setPrefSize(40, 40);
+//        zoomOutBtn.setPrefSize(40, 40);
+//        zoomInBtn.setStyle("-fx-text-fill: #16BD00; -fx-background-color: #000000;-fx-font-weight: bold;");
+//        zoomOutBtn.setStyle("-fx-text-fill: #16BD00; -fx-background-color: #000000;-fx-font-weight: bold;");
+//        HBox zoom = new HBox(5);
+//        zoom.getChildren().addAll(zoomOutBtn, zoomInBtn);
+//        zoom.setAlignment(Pos.BOTTOM_CENTER);
+//        zoom.setPrefHeight(320);
 
         VBox vbox = new VBox(10);
-        vbox.getChildren().addAll(timeTitle, timerLabel, levelTitle, levelValue, assetTitle, fordtc1, fordtc2, fordtc3, fordtc4, fordtc5, fordtc6, healthTitle, zoom);
+        vbox.getChildren().addAll(timeTitle, timerLabel, levelTitle, levelValue, assetTitle, fordtc1, fordtc2, fordtc3, fordtc4, fordtc5, fordtc6, healthTitle);
         vbox.getStyleClass().add("root2");
         vbox.setPrefWidth(500);
 
@@ -1019,82 +941,44 @@ public class StartGame {
         gameScene.getStylesheets().add(getClass().getResource("/style.css").toExternalForm());
 
         //************************************************
-//// بزرگنمایی
-//        zoomInBtn.setOnAction(e -> {
-//            zoomFactor *= 1.1;
-//            applyZoom(spp);
-//            spp.requestFocus();
-//        });
-//
-//// کوچکنمایی
-//        zoomOutBtn.setOnAction(e -> {
-//            zoomFactor /= 1.1;
-//            applyZoom(spp);
-//            spp.requestFocus();
-//        });
-//
-////        double zoomFactor = 1.0;
-////        double mouseX;
-////        double mouseY;
-//
-//        // --- برای Drag موس (حرکت دوربین) ---
-//        gameScene.setOnMousePressed(e -> {
-//            mouseX = e.getSceneX();
-//            mouseY = e.getSceneY();
-//        });
-//
-//        gameScene.setOnMouseDragged(e -> {
-//            double dx = e.getSceneX() - mouseX;
-//            double dy = e.getSceneY() - mouseY;
-//
-//            spp.setTranslateX(spp.getTranslateX() + dx);
-//            spp.setTranslateY(spp.getTranslateY() + dy);
-//
-//            mouseX = e.getSceneX();
-//            mouseY = e.getSceneY();
-//        });
-        //************************************************
-// تابع مشترک برای اعمال بزرگنمایی
+
+        Rectangle clip = new Rectangle(1600, 1200);
+        spp.setClip(clip);
+
+        gameScene.setOnScroll(e -> {
+            if (e.getDeltaY() > 0) {
+                zoomFactor *= 1.1; // بزرگنمایی
+            } else {
+                zoomFactor /= 1.1; // کوچکنمایی
+            }
+
+            // --- محدودیت ---
+            double minScale = 1.0;   // از اندازه اولیه کوچیک‌تر نشه
+            double maxScale = 5.0;   // دلخواه: نهایت بزرگنمایی
+
+            if (zoomFactor < minScale) zoomFactor = minScale;
+            if (zoomFactor > maxScale) zoomFactor = maxScale;
+
+            spp.setScaleX(zoomFactor);
+            spp.setScaleY(zoomFactor);
+        });
 
 
-//        Rectangle clip = new Rectangle(1600, 1200);
-//        spp.setClip(clip);
-//
-//
-//        gameScene.setOnScroll(e -> {
-//            if (e.getDeltaY() > 0) {
-//                zoomFactor *= 1.1; // بزرگنمایی
-//            } else {
-//                zoomFactor /= 1.1; // کوچکنمایی
-//            }
-//
-//            // --- محدودیت ---
-//            double minScale = 1.0;   // از اندازه اولیه کوچیک‌تر نشه
-//            double maxScale = 5.0;   // دلخواه: نهایت بزرگنمایی
-//
-//            if (zoomFactor < minScale) zoomFactor = minScale;
-//            if (zoomFactor > maxScale) zoomFactor = maxScale;
-//
-//            spp.setScaleX(zoomFactor);
-//            spp.setScaleY(zoomFactor);
-//        });
-//
-//
-//        gameScene.setOnMousePressed(e -> {
-//            mouseX = e.getSceneX();
-//            mouseY = e.getSceneY();
-//        });
-//
-//        gameScene.setOnMouseDragged(e -> {
-//            double dx = e.getSceneX() - mouseX;
-//            double dy = e.getSceneY() - mouseY;
-//
-//            spp.setTranslateX(spp.getTranslateX() + dx);
-//            spp.setTranslateY(spp.getTranslateY() + dy);
-//
-//            mouseX = e.getSceneX();
-//            mouseY = e.getSceneY();
-//        });
+        gameScene.setOnMousePressed(e -> {
+            mouseX = e.getSceneX();
+            mouseY = e.getSceneY();
+        });
+
+        gameScene.setOnMouseDragged(e -> {
+            double dx = e.getSceneX() - mouseX;
+            double dy = e.getSceneY() - mouseY;
+
+            spp.setTranslateX(spp.getTranslateX() + dx);
+            spp.setTranslateY(spp.getTranslateY() + dy);
+
+            mouseX = e.getSceneX();
+            mouseY = e.getSceneY();
+        });
 
 //        gameScene.setOnKeyPressed(e -> {
 //            System.out.println("Key pressed: " + e.getCode());
@@ -1107,11 +991,13 @@ public class StartGame {
 //                System.out.println("enter");
 //            }
 //        });
+//        AirWar airWar = new AirWar(removeRocket,planeSoundPlayer,gameOverShown,allEnem,selectedMissile);
+//        airWar.show(planes,moves,mainApp,missileStartPositions,health,stage,missiles,root,spp,asset,currentCoins);
 
         //***************************
         gameScene.setOnKeyPressed(event -> {
-            if (selectedTower != null && event.getCode() == KeyCode.SPACE) {
-                shoot(selectedTower,pane);
+            if (selectedTower != null && event.getCode() == KeyCode.F) {
+                shoot(selectedTower, pane);
                 System.out.println("شلیییکککککک");
             }
         });
@@ -1177,7 +1063,7 @@ public class StartGame {
         spp.setScaleY(zoomFactor);
     }
 
-    private void shoot(ImageView tower,Pane pane) {
+    private void shoot(ImageView tower, Pane pane) {
         double towerX = tower.getLayoutX() + tower.getFitWidth() / 2;
         double towerY = tower.getLayoutY() + tower.getFitHeight() / 2;
         double angle = Math.toRadians(tower.getRotate());
@@ -1311,35 +1197,6 @@ public class StartGame {
         baseImg.setFitHeight(TILE_SIZE);
         return new StackPane(baseImg);
     }
-
-//    private void shootMissile(Pane pane, ImageView missile, ImageView plane) {
-//
-//    }
-
-
-//    private void addWarButton(StackPane tileStack) {
-//        javafx.scene.control.Button startWar = new javafx.scene.control.Button("WAR");
-//        tileStack.getChildren().add(startWar);
-//        startWar.setStyle("-fx-background-color: #000000; -fx-text-fill: #FFA500;");
-//        Media sound = new Media(Paths.get("audios/Dramatic Horn Sound Effect.mp3").toUri().toString());
-//        MediaPlayer mediaPlayer = new MediaPlayer(sound);
-//        Media sound2 = new Media(Paths.get("audios/war effect.mp3").toUri().toString());
-//        MediaPlayer mediaPlayer2 = new MediaPlayer(sound2);
-//        Media sound3 = new Media(Paths.get("audios/war.mp3").toUri().toString());
-//        MediaPlayer mediaPlayer3 = new MediaPlayer(sound3);
-//        mediaPlayer3.setVolume(0.1);
-//
-//        startWar.setOnAction(e -> {
-//            mediaPlayer.play();
-//            tileStack.getChildren().remove(startWar);
-//        });
-//
-//        mediaPlayer.setOnEndOfMedia(() -> {
-//            mediaPlayer2.play();
-//            mediaPlayer3.play();
-//        });
-//    }
-
 
     private void addMine(StackPane tileStack) {
         ImageView mineImg = new ImageView(new Image("images/towerDefense_tile272.png"));
