@@ -35,6 +35,8 @@ public class StartGame {
 
     private static final int TILE_SIZE = 50;
     private List<ImageView> minesImage = new ArrayList<>();
+    private List<ImageView> speedImage = new ArrayList<>();
+
     private final Random random = new Random();
     private IntegerProperty asset = new SimpleIntegerProperty(10);
     private ImageView selectedMissile = null;
@@ -185,6 +187,10 @@ public class StartGame {
                 new Point(4, 2), new Point(15, 2), new Point(11, 4), new Point(7, 4), new Point(8, 24), new Point(9, 24), new Point(6, 23), new Point(11, 23), new Point(14, 21), new Point(19, 21)
         ));
 
+        List<Point> speeds = new ArrayList<>(List.of(
+                new Point(4, 15), new Point(14, 13)
+        ));
+
 //        List<Point> path = List.of(
 //                new Point(2, 18), new Point(2, 17), new Point(2, 16), new Point(2, 15),
 //                new Point(2, 14), new Point(2, 13), new Point(2, 12), new Point(2, 11),
@@ -211,10 +217,7 @@ public class StartGame {
 
                 Point ppp = new Point(9, 13);
 
-                if (ppp.equals(currentPoint)) {
-
-                }
-
+                if (speeds.contains(currentPoint)) addSpeed(tileStack);
 //                if (forWar.equals(currentPoint)) addWarButton(tileStack);
                 if (mines.contains(currentPoint)) addMine(tileStack);
                 if (pTrees2.contains(currentPoint)) addPTrees2(tileStack);
@@ -265,11 +268,10 @@ public class StartGame {
         final int[] soldiersSpawned = {0};
         int soldiersPerWave = 10; // تعداد سرباز در هر موج
 
-        if("Intermediate".equalsIgnoreCase(gameLevel)){
+        if ("Intermediate".equalsIgnoreCase(gameLevel)) {
             soldiersPerWave = 15;
 
-        }
-        else if("Hard".equalsIgnoreCase(gameLevel)){
+        } else if ("Hard".equalsIgnoreCase(gameLevel)) {
             soldiersPerWave = 20;
 
         }
@@ -373,6 +375,41 @@ public class StartGame {
                             } else {
                                 soldier.setRotate(currentAngle + Math.signum(delta) * rotationSpeed);
                             }
+
+                            // --- بررسی برخورد با مین کندکننده ---
+                            for (ImageView slowMine : speedImage) {
+
+                                Bounds soldierBounds = soldier.localToScene(soldier.getBoundsInLocal());
+                                Bounds slowMineBounds = slowMine.localToScene(slowMine.getBoundsInLocal());
+
+                                if (soldierBounds.intersects(slowMineBounds)) {
+
+                                    // اگه الان سرباز قبلاً کند نشده
+                                    if (!"slowed".equals(soldier.getProperties().get("slowStatus"))) {
+                                        System.out.println("سرباز به مین کندکننده رسید!");
+
+                                        // فلگ برای جلوگیری از تکرار بی‌نهایت
+                                        soldier.getProperties().put("slowStatus", "slowed");
+
+                                        // ذخیره سرعت اصلی سرباز
+                                        double originalSpeed = speed;
+
+                                        // نصف کردن سرعت
+                                        speed = speed * 0.5;
+
+                                        // بعد از 5 ثانیه برگردوندن سرعت
+                                        PauseTransition backToNormal = new PauseTransition(Duration.seconds(5));
+                                        backToNormal.setOnFinished(ev -> {
+                                            speed = originalSpeed;
+                                            soldier.getProperties().remove("slowStatus");
+                                            System.out.println("سرعت سرباز به حالت عادی برگشت.");
+                                        });
+                                        backToNormal.play();
+                                    }
+                                }
+                            }
+
+
 
 
                             // بررسی برخورد با مین
@@ -918,8 +955,8 @@ public class StartGame {
 
         Button zoomInBtn = new Button("+");
         Button zoomOutBtn = new Button("-");
-        zoomInBtn.setPrefSize(40,40);
-        zoomOutBtn.setPrefSize(40,40);
+        zoomInBtn.setPrefSize(40, 40);
+        zoomOutBtn.setPrefSize(40, 40);
         zoomInBtn.setStyle("-fx-text-fill: #16BD00; -fx-background-color: #000000;-fx-font-weight: bold;");
         zoomOutBtn.setStyle("-fx-text-fill: #16BD00; -fx-background-color: #000000;-fx-font-weight: bold;");
         HBox zoom = new HBox(5);
@@ -1257,6 +1294,16 @@ public class StartGame {
 
         tileStack.getChildren().add(mineImg);
         minesImage.add(mineImg);
+    }
+
+    private void addSpeed(StackPane tileStack) {
+        ImageView speedImg = new ImageView(new Image("images/towerDefense_tile113.png"));
+        speedImg.setFitWidth(25);
+        speedImg.setFitHeight(25);
+        speedImg.setUserData("active"); // مین فعال
+
+        tileStack.getChildren().add(speedImg);
+        speedImage.add(speedImg);
     }
 
     private void addPTrees2(StackPane tileStack) {
