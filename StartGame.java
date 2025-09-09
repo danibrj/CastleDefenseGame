@@ -15,6 +15,7 @@ import javafx.scene.input.MouseButton;
 import javafx.scene.layout.*;
 import javafx.scene.media.Media;
 import javafx.scene.media.MediaPlayer;
+import javafx.scene.paint.Color;
 import javafx.scene.shape.Rectangle;
 import javafx.stage.Stage;
 import javafx.util.Duration;
@@ -66,6 +67,7 @@ public class StartGame {
 
     private IntegerProperty currentCoins = new SimpleIntegerProperty(15);
     private int maxCoins = 100;
+    Map<ImageView, AnimationTimer> soldierTimers = new HashMap<>();
 
     private ImageView selectedTower = null;
 
@@ -469,6 +471,7 @@ public class StartGame {
                     };
                     mainApp.getGameManager().register(timer);
                     timer.start();
+                    soldierTimers.put(soldier, timer);
 
                     soldiersSpawned[0]++;
                 }));
@@ -885,6 +888,47 @@ public class StartGame {
         healthTitle.setTranslateX(5);
         healthTitle.setTranslateX(5);
 
+        Button supportArmyBtn = new Button("supporter army");
+        supportArmyBtn.setLayoutX(20);
+        supportArmyBtn.setLayoutY(20);
+        Media supportersound = new Media(Paths.get("audios/big_explosion_sfx_1.mp3").toUri().toString());
+        MediaPlayer supportersoundplayer = AudioManager.getInstance().register(new MediaPlayer(supportersound));
+        supportArmyBtn.setOnAction(e -> {
+            if(asset.get() >=10) {
+
+                asset.set(asset.get() - 10);
+                supportersoundplayer.stop();
+                supportersoundplayer.seek(Duration.ZERO);
+                supportersoundplayer.play();
+                // متوقف کردن همه تایمرهای سرباز
+                for (AnimationTimer t : soldierTimers.values()) {
+                    t.stop();
+                }
+                soldierTimers.clear();
+
+                // حذف تمام سربازها از صفحه
+                pane.getChildren().removeIf(node ->
+                        node instanceof ImageView && "enemy".equals(node.getUserData())
+                );
+
+                // یک مستطیل نیمه‌شفاف روی صفحه برای افکت
+                Rectangle flash = new Rectangle(root.getWidth(), root.getHeight());
+                flash.setFill(Color.rgb(255, 0, 0, 0.5)); // قرمز نیمه‌شفاف
+                root.getChildren().add(flash);
+
+                // افکت محو شدن در 3 ثانیه
+                FadeTransition fade = new FadeTransition(Duration.seconds(5), flash);
+                fade.setFromValue(1.0);   // شروع با شفافیت کامل
+                fade.setToValue(0.0);     // محو کامل
+                fade.setOnFinished(ev -> root.getChildren().remove(flash)); // بعد از 3 ثانیه حذف بشه
+                fade.play();
+
+                System.out.println("ارتش پشتیبان فعال شد! افکت نمایش داده شد.");
+            }
+            supportArmyBtn.setFocusTraversable(false);
+            root.requestFocus(); // فوکوس بره روی roo
+        });
+
 //        Button zoomInBtn = new Button("+");
 //        Button zoomOutBtn = new Button("-");
 //        zoomInBtn.setPrefSize(40, 40);
@@ -897,7 +941,7 @@ public class StartGame {
 //        zoom.setPrefHeight(320);
 
         VBox vbox = new VBox(10);
-        vbox.getChildren().addAll(timeTitle, timerLabel, levelTitle, levelValue, assetTitle, fordtc1, fordtc2, fordtc3, fordtc4, fordtc5, fordtc6, healthTitle);
+        vbox.getChildren().addAll(timeTitle, timerLabel, levelTitle, levelValue, assetTitle, fordtc1, fordtc2, fordtc3, fordtc4, fordtc5, fordtc6, healthTitle, supportArmyBtn);
         vbox.getStyleClass().add("root2");
         vbox.setPrefWidth(500);
 
