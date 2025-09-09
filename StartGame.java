@@ -151,8 +151,15 @@ public class StartGame {
 
         // --- داده‌های شما (همان‌طور که بودند) ---
         Set<Point> points = Set.of(
-                new Point(12, 9), new Point(12, 13), new Point(12, 16), new Point(12, 20),
-                new Point(6, 9), new Point(6, 13), new Point(6, 16), new Point(6, 20)
+                new Point(12, 13), new Point(12, 16), new Point(12, 20),
+                new Point(15, 11), new Point(15, 15), new Point(15, 19), new Point(11, 21),
+                new Point(6, 13), new Point(6, 16), new Point(6, 20),
+                new Point(3, 11), new Point(3, 15), new Point(3, 19), new Point(8, 21)
+
+        );
+
+        Set<Point> points2 = Set.of(
+                new Point(12, 9), new Point(6, 9)
         );
 
         Set<Point> Points2 = Set.of(
@@ -228,8 +235,8 @@ public class StartGame {
                 if (currentPoint.equals(ps3)) addSpecial(tileStack);
                 if (pointsTree.contains(currentPoint)) addPointsTree(tileStack);
 
-                if (points.contains(currentPoint) || Points2.contains(currentPoint)) {
-                    addBuildableTile(tileStack, currentPoint);
+                if (points.contains(currentPoint) || Points2.contains(currentPoint) || points2.contains(currentPoint)) {
+                    addBuildableTile(tileStack, currentPoint, points, points2);
                 } else {
                     // حتی اگر buildable نیست، یک finalTowerImg خالی اضافه می‌کنیم تا محل برای جایگزینی وجود داشته باشد
                     ImageView fv = new ImageView();
@@ -318,7 +325,7 @@ public class StartGame {
 
                     AnimationTimer timer = new AnimationTimer() {
                         int currentTargetIndex = 1;
-                        double speed = 4.0;
+                        double speed = 0.3;
 
                         @Override
                         public void handle(long now) {
@@ -413,8 +420,6 @@ public class StartGame {
                                     }
                                 }
                             }
-
-
 
 
                             // بررسی برخورد با مین
@@ -953,7 +958,7 @@ public class StartGame {
         fordtc6.getChildren().addAll(defensiveTower6, defensiveTowerCost6);
 
         Label healthTitle = new Label();
-        healthTitle.textProperty().bind(health.asString("Health: %d / "+ finalAllEnemies));
+        healthTitle.textProperty().bind(health.asString("Health: %d / " + finalAllEnemies));
         healthTitle.getStyleClass().add("time_label");
         healthTitle.setTranslateX(5);
         healthTitle.setTranslateX(5);
@@ -1014,40 +1019,40 @@ public class StartGame {
         gameScene.getStylesheets().add(getClass().getResource("/style.css").toExternalForm());
 
         //************************************************
-// بزرگنمایی
-        zoomInBtn.setOnAction(e -> {
-            zoomFactor *= 1.1;
-            applyZoom(spp);
-            spp.requestFocus();
-        });
-
-// کوچکنمایی
-        zoomOutBtn.setOnAction(e -> {
-            zoomFactor /= 1.1;
-            applyZoom(spp);
-            spp.requestFocus();
-        });
-
-//        double zoomFactor = 1.0;
-//        double mouseX;
-//        double mouseY;
-
-        // --- برای Drag موس (حرکت دوربین) ---
-        gameScene.setOnMousePressed(e -> {
-            mouseX = e.getSceneX();
-            mouseY = e.getSceneY();
-        });
-
-        gameScene.setOnMouseDragged(e -> {
-            double dx = e.getSceneX() - mouseX;
-            double dy = e.getSceneY() - mouseY;
-
-            spp.setTranslateX(spp.getTranslateX() + dx);
-            spp.setTranslateY(spp.getTranslateY() + dy);
-
-            mouseX = e.getSceneX();
-            mouseY = e.getSceneY();
-        });
+//// بزرگنمایی
+//        zoomInBtn.setOnAction(e -> {
+//            zoomFactor *= 1.1;
+//            applyZoom(spp);
+//            spp.requestFocus();
+//        });
+//
+//// کوچکنمایی
+//        zoomOutBtn.setOnAction(e -> {
+//            zoomFactor /= 1.1;
+//            applyZoom(spp);
+//            spp.requestFocus();
+//        });
+//
+////        double zoomFactor = 1.0;
+////        double mouseX;
+////        double mouseY;
+//
+//        // --- برای Drag موس (حرکت دوربین) ---
+//        gameScene.setOnMousePressed(e -> {
+//            mouseX = e.getSceneX();
+//            mouseY = e.getSceneY();
+//        });
+//
+//        gameScene.setOnMouseDragged(e -> {
+//            double dx = e.getSceneX() - mouseX;
+//            double dy = e.getSceneY() - mouseY;
+//
+//            spp.setTranslateX(spp.getTranslateX() + dx);
+//            spp.setTranslateY(spp.getTranslateY() + dy);
+//
+//            mouseX = e.getSceneX();
+//            mouseY = e.getSceneY();
+//        });
         //************************************************
 // تابع مشترک برای اعمال بزرگنمایی
 
@@ -1102,6 +1107,17 @@ public class StartGame {
 //                System.out.println("enter");
 //            }
 //        });
+
+        //***************************
+        gameScene.setOnKeyPressed(event -> {
+            if (selectedTower != null && event.getCode() == KeyCode.SPACE) {
+                shoot(selectedTower,pane);
+                System.out.println("شلیییکککککک");
+            }
+        });
+
+
+        //***************************
 
 
         spp.setOnKeyPressed(e -> {
@@ -1160,6 +1176,38 @@ public class StartGame {
         spp.setScaleX(zoomFactor);
         spp.setScaleY(zoomFactor);
     }
+
+    private void shoot(ImageView tower,Pane pane) {
+        double towerX = tower.getLayoutX() + tower.getFitWidth() / 2;
+        double towerY = tower.getLayoutY() + tower.getFitHeight() / 2;
+        double angle = Math.toRadians(tower.getRotate());
+        double distance = TILE_SIZE; // فاصله تیر جلوتر از برج
+
+        // مختصات تیر در Pane
+        double shotX = towerX + Math.cos(angle) * distance;
+        double shotY = towerY + Math.sin(angle) * distance;
+
+        // بررسی سربازان
+        for (Node node : pane.getChildren()) {
+            if (node instanceof ImageView soldier && "enemy".equals(soldier.getUserData())) {
+
+                // مختصات سرباز در همان Coordinate Space (Pane)
+                Bounds soldierBounds = soldier.getBoundsInParent();
+
+                if (soldierBounds.contains(shotX, shotY)) {
+                    // سرباز کشته شد
+                    pane.getChildren().remove(soldier);
+
+                    asset.set(asset.get() + 1);
+                    currentCoins.set(currentCoins.get() + 1);
+
+                    System.out.println("سرباز توسط برج کشته شد!");
+                    break; // فقط یک سرباز در مسیر تیر
+                }
+            }
+        }
+    }
+
 
     private void shootMissile(Pane root, ImageView missile) {
 //        if (missileInMotion) {
@@ -1355,7 +1403,8 @@ public class StartGame {
     // -----------------------
     //  متد ساخت کاشی قابل ساخت (buildable)
     // -----------------------
-    private void addBuildableTile(StackPane tileStack, Point currentPoint) {
+    private void addBuildableTile(StackPane tileStack, Point
+            currentPoint, Set<Point> points, Set<Point> points2) {
         // یک finalTowerImg مخصوص این کاشی
         ImageView finalTowerImg = new ImageView();
         finalTowerImg.setFitWidth(TILE_SIZE);
@@ -1366,6 +1415,17 @@ public class StartGame {
         buildIcon.setFitWidth(TILE_SIZE);
         buildIcon.setFitHeight(TILE_SIZE);
         buildIcon.setCursor(Cursor.HAND);
+
+        if (points.contains(currentPoint)) {
+            buildIcon.setImage(new Image("images/towerDefense_tile039.png"));
+
+        }
+
+        if (points2.contains(currentPoint)) {
+            buildIcon.setImage(new Image("images/towerDefense_tile062.png"));
+
+        }
+
 
         // تصاویر کوچک برای منو
         Image[] icons = new Image[]{
@@ -1402,11 +1462,14 @@ public class StartGame {
         lun.setFitWidth(TILE_SIZE);
         lun.setFitHeight(TILE_SIZE);
 
+//        finalTowerImg.setUserData("tower");
+
         // اضافه کردن به tile
         tileStack.getChildren().addAll(buildIcon, finalTowerImg);
     }
 
-    private ContextMenu createDirectionMenu(ImageView finalTowerImg, StackPane tileStack, ImageView buildIcon) {
+    private ContextMenu createDirectionMenu(ImageView finalTowerImg, StackPane tileStack, ImageView
+            buildIcon) {
         ContextMenu directionMenu = new ContextMenu();
 
         javafx.scene.control.MenuItem up = new javafx.scene.control.MenuItem("up");
@@ -1423,7 +1486,8 @@ public class StartGame {
         return directionMenu;
     }
 
-    private void placeTowerWithDirection(ImageView finalTowerImg, StackPane tileStack, ImageView buildIcon, double angle) {
+    private void placeTowerWithDirection(ImageView finalTowerImg, StackPane tileStack, ImageView buildIcon,
+                                         double angle) {
         Image img = finalTowerImg.getImage();
         if (img.getUrl().contains("images/towerDefense_tile249.png") && asset.get() >= 1) {
             asset.set(asset.get() - 1);
@@ -1459,10 +1523,6 @@ public class StartGame {
     }
 
     private void tekrar(ImageView finalTowerImg, StackPane tileStack, ImageView buildIcon, double angle) {
-        finalTowerImg.setOnMouseClicked(e -> {
-            selectedTower = finalTowerImg;  // این برج انتخاب بشه
-            System.out.println("برج انتخاب شد!");
-        });
         finalTowerImg.setRotate(angle);
         finalTowerImg.setVisible(true);
         tileStack.getChildren().remove(buildIcon); // برداشتن آیکون ساخت
@@ -1470,9 +1530,23 @@ public class StartGame {
         lun.setFitWidth(TILE_SIZE);
         lun.setFitHeight(TILE_SIZE);
         tileStack.getChildren().add(tileStack.getChildren().indexOf(finalTowerImg), lun);
+        finalTowerImg.setOnMouseClicked(e -> {
+            selectedTower = finalTowerImg;
+            System.out.println("برج انتخاب شد!");
+        });
+
     }
 
 
+    //**************************************************************************************
+//        finalTowerImg.setOnMouseClicked(e -> {
+//            selectedTower = finalTowerImg;
+//            selectedTower.setRotate(angle);
+//            selectedTower.setVisible(true);// این برج انتخاب بشه
+//            System.out.println("برج انتخاب شد!");
+//        });
+//    }
+//****************&&&&&&&&&&&&&&&&&&&&&&
 //    private void shootFromTower(ImageView tower, Pane pane) {
 //        // موقعیت برج نسبت به صحنه
 //        Point2D towerPos = tower.localToScene(tower.getFitWidth() / 2, tower.getFitHeight() / 2);
