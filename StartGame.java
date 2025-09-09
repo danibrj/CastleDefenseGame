@@ -1,8 +1,6 @@
 import javafx.animation.*;
 import javafx.beans.property.IntegerProperty;
-import javafx.beans.property.ObjectProperty;
 import javafx.beans.property.SimpleIntegerProperty;
-import javafx.beans.property.SimpleObjectProperty;
 import javafx.geometry.*;
 import javafx.scene.Cursor;
 import javafx.scene.Node;
@@ -23,7 +21,6 @@ import javafx.util.Duration;
 import java.awt.Point;
 import java.nio.file.Paths;
 import java.util.*;
-import java.util.concurrent.atomic.AtomicReference;
 
 public class StartGame {
 
@@ -70,7 +67,7 @@ public class StartGame {
     Map<ImageView, AnimationTimer> soldierTimers = new HashMap<>();
 
     private ImageView selectedTower = null;
-
+//    private ObjectProperty<ImageView> selectedTower = new SimpleObjectProperty<>();
 
     //    private AudioManager audioManager;
 //
@@ -897,6 +894,7 @@ public class StartGame {
             if(asset.get() >=10) {
 
                 asset.set(asset.get() - 10);
+                currentCoins.set(currentCoins.get() - 10);
                 supportersoundplayer.stop();
                 supportersoundplayer.seek(Duration.ZERO);
                 supportersoundplayer.play();
@@ -1038,13 +1036,18 @@ public class StartGame {
 //        AirWar airWar = new AirWar(removeRocket,planeSoundPlayer,gameOverShown,allEnem,selectedMissile);
 //        airWar.show(planes,moves,mainApp,missileStartPositions,health,stage,missiles,root,spp,asset,currentCoins);
 
+        Media towerSound = new Media(Paths.get("audios/trrrrrr.mp3").toUri().toString());
+        MediaPlayer towerSoundPlayer = AudioManager.getInstance().register(new MediaPlayer(towerSound));
         //***************************
-        gameScene.setOnKeyPressed(event -> {
-            if (selectedTower != null && event.getCode() == KeyCode.F) {
-                shoot(selectedTower, pane);
-                System.out.println("شلیییکککککک");
+        gameScene.setOnKeyPressed(e -> {
+            if (e.getCode() == KeyCode.A && selectedTower != null) {
+                towerSoundPlayer.stop();
+                towerSoundPlayer.seek(Duration.ZERO);
+                towerSoundPlayer.play();
+                shootFromTower(selectedTower, pane);
             }
         });
+
 
 
         //***************************
@@ -1137,6 +1140,56 @@ public class StartGame {
             }
         }
     }
+
+    private void shootFromTower(ImageView tower, Pane pane) {
+        double angle = tower.getRotate(); // زاویه برج
+
+        // مرکز برج
+        double towerX = tower.getLayoutX() + tower.getFitWidth() / 2;
+        double towerY = tower.getLayoutY() + tower.getFitHeight() / 2;
+
+        List<ImageView> toRemove = new ArrayList<>();
+
+        for (Node node : pane.getChildren()) {
+            if (node instanceof ImageView && "enemy".equals(node.getUserData())) {
+                ImageView enemy = (ImageView) node;
+
+                // مرکز سرباز
+                double enemyX = enemy.getLayoutX() + enemy.getFitWidth() / 2;
+                double enemyY = enemy.getLayoutY() + enemy.getFitHeight() / 2;
+
+                double dx = enemyX - towerX;
+                double dy = enemyY - towerY;
+
+                // زاویه بین برج و سرباز
+                double enemyAngle = Math.toDegrees(Math.atan2(dy, dx));
+
+                // اختلاف زاویه (normalize)
+                double delta = enemyAngle - angle;
+                if (delta > 180) delta -= 360;
+                if (delta < -180) delta += 360;
+
+                // اگر سرباز توی راستای برج باشه (مثلا ±30 درجه)
+                if (Math.abs(delta) <= 30) {
+                    toRemove.add(enemy);
+                    break; // فقط اولین سرباز رو بزنه
+                }
+            }
+        }
+
+        // حذف دشمن‌های انتخاب‌شده
+        for (ImageView enemy : toRemove) {
+            AnimationTimer timer = soldierTimers.get(enemy);
+            if (timer != null) {
+                timer.stop();
+                soldierTimers.remove(enemy);
+            }
+            pane.getChildren().remove(enemy);
+            System.out.println("سرباز در راستای برج حذف شد!");
+        }
+    }
+
+
 
 
     private void shootMissile(Pane root, ImageView missile) {
@@ -1431,9 +1484,12 @@ public class StartGame {
         lun.setFitWidth(TILE_SIZE);
         lun.setFitHeight(TILE_SIZE);
         tileStack.getChildren().add(tileStack.getChildren().indexOf(finalTowerImg), lun);
+//        finalTowerImg.setOnMouseClicked(e -> {
+//            selectedTower = finalTowerImg;
+//            System.out.println("برج انتخاب شد!");
+//        });
         finalTowerImg.setOnMouseClicked(e -> {
-            selectedTower = finalTowerImg;
-            System.out.println("برج انتخاب شد!");
+            selectedTower= finalTowerImg; // یک متغیر global یا property از نوع ObjectProperty<ImageView>
         });
 
     }
