@@ -1015,37 +1015,39 @@ public class StartGame {
 
         //************************************************
 // بزرگنمایی
-//        zoomInBtn.setOnAction(e -> {
-//            zoomFactor *= 1.1;
-//            applyZoom(spp);
-//        });
-//
-//// کوچکنمایی
-//        zoomOutBtn.setOnAction(e -> {
-//            zoomFactor /= 1.1;
-//            applyZoom(spp);
-//        });
-//
-////        double zoomFactor = 1.0;
-////        double mouseX;
-////        double mouseY;
-//
-//        // --- برای Drag موس (حرکت دوربین) ---
-//        gameScene.setOnMousePressed(e -> {
-//            mouseX = e.getSceneX();
-//            mouseY = e.getSceneY();
-//        });
-//
-//        gameScene.setOnMouseDragged(e -> {
-//            double dx = e.getSceneX() - mouseX;
-//            double dy = e.getSceneY() - mouseY;
-//
-//            spp.setTranslateX(spp.getTranslateX() + dx);
-//            spp.setTranslateY(spp.getTranslateY() + dy);
-//
-//            mouseX = e.getSceneX();
-//            mouseY = e.getSceneY();
-//        });
+        zoomInBtn.setOnAction(e -> {
+            zoomFactor *= 1.1;
+            applyZoom(spp);
+            spp.requestFocus();
+        });
+
+// کوچکنمایی
+        zoomOutBtn.setOnAction(e -> {
+            zoomFactor /= 1.1;
+            applyZoom(spp);
+            spp.requestFocus();
+        });
+
+//        double zoomFactor = 1.0;
+//        double mouseX;
+//        double mouseY;
+
+        // --- برای Drag موس (حرکت دوربین) ---
+        gameScene.setOnMousePressed(e -> {
+            mouseX = e.getSceneX();
+            mouseY = e.getSceneY();
+        });
+
+        gameScene.setOnMouseDragged(e -> {
+            double dx = e.getSceneX() - mouseX;
+            double dy = e.getSceneY() - mouseY;
+
+            spp.setTranslateX(spp.getTranslateX() + dx);
+            spp.setTranslateY(spp.getTranslateY() + dy);
+
+            mouseX = e.getSceneX();
+            mouseY = e.getSceneY();
+        });
         //************************************************
 // تابع مشترک برای اعمال بزرگنمایی
 
