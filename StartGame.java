@@ -59,7 +59,8 @@ public class StartGame {
     private int count;
     private List<ImageView> planes = new ArrayList<>();
     private MediaPlayer planeSoundPlayer;
-    private IntegerProperty health = new SimpleIntegerProperty(37);
+    private int allEnem;
+    private IntegerProperty health = new SimpleIntegerProperty();
     private Map<TranslateTransition, ImageView> moves = new HashMap<>();
     private boolean gameOverShown = false;
 
@@ -267,18 +268,22 @@ public class StartGame {
 
         final int[] soldiersSpawned = {0};
         int soldiersPerWave = 10; // تعداد سرباز در هر موج
-
+        int allEnemy = 30;
         if ("Intermediate".equalsIgnoreCase(gameLevel)) {
             soldiersPerWave = 15;
+            allEnemy = 45;
 
         } else if ("Hard".equalsIgnoreCase(gameLevel)) {
             soldiersPerWave = 20;
-
+            allEnemy = 60;
         }
 
         int delayBetweenWaves = 50;  // فاصله بین موج‌ها (ثانیه)
         int totalWaves = 3;          // تعداد کل موج‌ها
 
+        int finalAllEnemies = allEnemy;
+        allEnem = finalAllEnemies;
+        health.set(finalAllEnemies);
         int finalSoldiersPerWave = soldiersPerWave;
         Runnable startWave = new Runnable() {
             int currentWave = 0;
@@ -313,7 +318,7 @@ public class StartGame {
 
                     AnimationTimer timer = new AnimationTimer() {
                         int currentTargetIndex = 1;
-                        double speed = 0.3;
+                        double speed = 4.0;
 
                         @Override
                         public void handle(long now) {
@@ -334,7 +339,7 @@ public class StartGame {
                                 this.stop();
 
                                 // شرط پایان بازی
-                                if (health.get() <= 33 && !gameOverShown) {
+                                if (health.get() <= (int) (allEnem * 0.8) && !gameOverShown) {
                                     gameOverShown = true;
                                     GameOver gameOver = new GameOver(mainApp);
                                     gameOver.show(stage); // همون استیج اصلی
@@ -731,7 +736,7 @@ public class StartGame {
                 if (root.getChildren().contains(move.getValue())) {
                     health.set(health.get() - 1);
                     root.getChildren().remove(move.getValue());
-                    if (health.get() <= 33 && !gameOverShown) {
+                    if (health.get() <= (int) (allEnem * 0.8) && !gameOverShown) {
                         gameOverShown = true;
                         GameOver gameOver = new GameOver(mainApp);
                         gameOver.show(stage);
@@ -869,7 +874,7 @@ public class StartGame {
         // --- پنل سمت راست (تایمر و سطح) ---
         Label timeTitle = new Label("Elapsed time:");
         timeTitle.getStyleClass().add("time_label");
-        Label timerLabel = new Label("05:00");
+        Label timerLabel = new Label("03:00");
         timerLabel.getStyleClass().add("time_label2");
         timeTitle.setTranslateX(5);
         timerLabel.setTranslateX(5);
@@ -948,7 +953,7 @@ public class StartGame {
         fordtc6.getChildren().addAll(defensiveTower6, defensiveTowerCost6);
 
         Label healthTitle = new Label();
-        healthTitle.textProperty().bind(health.asString("Health: %d / 37"));
+        healthTitle.textProperty().bind(health.asString("Health: %d / "+ finalAllEnemies));
         healthTitle.getStyleClass().add("time_label");
         healthTitle.setTranslateX(5);
         healthTitle.setTranslateX(5);
@@ -1113,7 +1118,7 @@ public class StartGame {
         spp.requestFocus();
 
         // تایمر ثانیه‌شمار
-        int totalSeconds = 5 * 60; // 5 دقیقه = 300 ثانیه
+        int totalSeconds = 3 * 60; // 5 دقیقه = 300 ثانیه
         IntegerProperty timeLeft = new SimpleIntegerProperty(totalSeconds);
 
         Timeline[] countdown = new Timeline[1]; // آرایه یک‌خونه‌ای برای نگه داشتن رفرنس
